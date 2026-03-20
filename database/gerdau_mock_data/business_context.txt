@@ -1,0 +1,21 @@
+Business Context:
+The client is a steel manufacturing company that produces steel from raw materials and exports finished steel products globally. Occasionally, manufactured steel products remain in inventory for extended periods due to delays in customer confirmation for shipment. These pending orders are categorized as aged orders.
+
+To address this issue, the project automates customer reminders by sending email notifications regarding pending shipments and order details. A Customer Service Representative (CSR) manages the email configuration — including the frequency of notifications, message templates, and other constraints.
+
+The system’s database maintains all relevant information, including email configurations, order details, aged order metrics, and customer data, enabling efficient tracking and timely communication with customers.
+
+
+Table Descriptions 
+1. email_audit 
+Contains one record per email. Stores details such as the status of the email (e.g., generated, sent, opened) and any error information associated with it. 
+2. templates_audit 
+Contains one record for each email template. Includes metadata about the template, such as the frequency at which emails should be sent to customers and other template-specific constraints or rules. 
+3. email_action_audit 
+Contains multiple records per email, each representing a specific action taken on that email. The action_id column refers to the type of action (e.g., generated, sent, opened). Tracks the full lifecycle of an email—from creation and dispatch to recipient interaction. 
+4. division_audit 
+Contains one record per template_audit_id. Represents the division mapping for each order, since every template (and thus each email) is associated with a division. 
+5. external_contacts_audit 
+Contains one record per template_audit_id, corresponding to each email. Stores details about the recipient, including contact information and any relevant external identifiers. 
+6. gln_open_orders_aging_audit 
+Contains multiple records per email. Each record represents an order and its related items included in that email.

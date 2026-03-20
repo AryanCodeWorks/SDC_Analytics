@@ -1,0 +1,44 @@
+Business Context for the CRM and Campaign Management Database
+
+1. Overview
+This database represents a CRM and campaign-engagement ecosystem designed to manage accounts, contacts, marketing campaigns, opportunities, and follow-up actions taken by the organization. The schema supports core business functions such as customer relationship management, campaign execution, lead nurturing, opportunity tracking, fulfillment, and interest recording. It provides a unified view of donor, customer, or member engagement across multiple touchpoints.
+
+2. Table Descriptions
+
+A. Account
+The Account entity stores high-level organizational or customer-level information. Each record identifies an account with attributes such as name, type, and creation date. This table helps segment customers or organizations, maintain institutional profiles, and support upstream reporting on business units or organizational stakeholders.
+
+B. Contact
+The Contact table stores individual-level details belonging to an account. Each contact includes attributes such as name, email, phone, and mailing address information. Contacts are central to engagement workflows, enabling personalized communication, segmentation, and tracking of interactions across campaigns and opportunities.
+
+C. Campaign
+The Campaign table captures all marketing or outreach initiatives. It includes campaign names, types, statuses, timelines, and performance indicators such as number sent, number of opportunities generated, expected revenue, and actual cost. This table supports campaign planning, execution monitoring, ROI measurement, and strategy optimization.
+
+D. Opportunity
+The Opportunity table tracks revenue-generating or conversion-oriented events associated with contacts and accounts. It stores details such as opportunity name, amount, close date, associated campaign, business unit, payment type, and billing information. Additional fields such as acknowledgment status enable donor-focused use cases. This table forms the backbone for pipeline analytics, forecasting, donor stewardship, and financial reporting.
+
+E. Actions_Taken
+The Actions_Taken table represents specific engagement activities initiated towards a contact, often tied to a campaign. Each record captures the action name, action type, associated campaign, dates, and processing status. This table enables analysis of engagement depth, action effectiveness, and contact progression through marketing or fundraising funnels.
+
+F. Contact_Interest
+The Contact_Interest table maintains information about specific interests expressed by a contact, optionally linked to an opportunity. This table helps in interest-based targeting, personalization, segmentation, and prioritizing outreach based on intent signals.
+
+G. Fulfillment
+The Fulfillment table records the delivery of items or services promised as part of a campaign, opportunity, or action. Attributes include fulfillment cost, items delivered, and product names. This data is essential for post-campaign reporting, cost analysis, donor benefit tracking, and ensuring operational accountability.
+
+3. Relationships and Business Logic
+The schema is designed to mirror real operational workflows within CRM and campaign management environments. An account contains multiple contacts. Contacts engage in campaigns, take actions, express interests, and may generate opportunities. Campaigns drive the creation of opportunities and follow-up actions. Fulfillment records ensure completion of promised deliverables tied to actions or opportunities.
+
+These linked relationships provide a 360-degree view of customer or donor journeys, from initial outreach through conversion and post-engagement fulfillment.
+
+4. Key Use Cases
+The database supports a variety of strategic and operational scenarios, including:
+• Tracking end-to-end engagement cycles across campaigns and contacts
+• Measuring campaign impact on opportunity creation and revenue
+• Identifying high-value contacts through interest and interaction patterns
+• Monitoring operational workflows such as fulfillment completion
+• Conducting donor, customer, or lead segmentation based on behavior
+• Supporting automated reporting, dashboards, and analytics pipelines
+
+5. Intended Audience
+This context document is intended for analysts, CRM managers, marketing operations teams, engineers, and decision-makers who require a clear understanding of the database structure to build reports, design engagement strategies, create automations, or integrate CRM data with other enterprise systems.

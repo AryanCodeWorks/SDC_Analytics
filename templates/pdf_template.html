@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            color: #333;
+            background-color: white;
+            line-height: 1.6;
+        }
+
+        .pdf-container {
+            width: 100%;
+            max-width: 1188px;
+            margin: 0 auto;
+            padding: 40px;
+            background-color: white;
+        }
+
+        /* Header Section */
+        .report-header {
+            margin-bottom: 40px;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 20px;
+        }
+
+        .report-header h1 {
+            font-size: 32px;
+            color: #1a2539;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .report-header .metadata {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        /* Query Section */
+        .query-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #4a90e2;
+        }
+
+        .query-section h3 {
+            font-size: 16px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .query-section p {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        /* Insights Section */
+        .insights-section {
+            background-color: #f0f7ff;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #4a90e2;
+        }
+
+        .insights-section h3 {
+            font-size: 18px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .insights-section p {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        /* AI Reasoning Section */
+        .reasoning-section {
+            background-color: #f5f5f5;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #9b59b6;
+        }
+
+        .reasoning-section h3 {
+            font-size: 18px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .reasoning-section p {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        /* Charts Grid Section */
+        .charts-section {
+            margin-top: 40px;
+            page-break-before: always;
+        }
+
+        .charts-section h3 {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .chart-container {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            background-color: #fafbfc;
+            text-align: center;
+            page-break-inside: avoid;
+        }
+
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .chart-title {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .report-footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            font-size: 11px;
+            color: #999;
+            text-align: center;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            .pdf-container {
+                padding: 20mm;
+                max-width: 100%;
+            }
+
+            .charts-section {
+                page-break-before: always;
+            }
+
+            .chart-container {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Responsive adjustments for PDF rendering */
+        @page {
+            size: A4;
+            margin: 10mm;
+        }
+    </style>
+</head>
+<body>
+    <div class="pdf-container">
+        <!-- Header -->
+        <div class="report-header">
+            <h1>{{ title|default('Dashboard Report', true) }}</h1>
+            <div class="metadata">
+                <span>Generated: {{ generation_date|default('', true) }}</span>
+                <span>Report Type: Analytics Dashboard</span>
+            </div>
+        </div>
+
+        <!-- Query Information -->
+        {% if query %}
+        <div class="query-section">
+            <h3>📊 Analysis Query</h3>
+            <p>{{ query }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Key Insights -->
+        {% if insights %}
+        <div class="insights-section">
+            <h3>💡 Key Insights</h3>
+            <p>{{ insights|safe }}</p>
+        </div>
+        {% endif %}
+
+        <!-- AI Reasoning -->
+        {% if ai_reasoning %}
+        <div class="reasoning-section">
+            <h3>🤖 AI Analysis & Reasoning</h3>
+            <p>{{ ai_reasoning|safe }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Charts Section - 2x2 Grid -->
+        <div class="charts-section">
+            <h3>📈 Visualizations</h3>
+            <div class="charts-grid">
+                <!-- Chart 1 -->
+                {% if chart1 %}
+                <div class="chart-container">
+                    <img src="{{ chart1 }}" alt="Chart 1" />
+                    <div class="chart-title">Chart 1</div>
+                </div>
+                {% endif %}
+
+                <!-- Chart 2 -->
+                {% if chart2 %}
+                <div class="chart-container">
+                    <img src="{{ chart2 }}" alt="Chart 2" />
+                    <div class="chart-title">Chart 2</div>
+                </div>
+                {% endif %}
+
+                <!-- Chart 3 -->
+                {% if chart3 %}
+                <div class="chart-container">
+                    <img src="{{ chart3 }}" alt="Chart 3" />
+                    <div class="chart-title">Chart 3</div>
+                </div>
+                {% endif %}
+
+                <!-- Chart 4 -->
+                {% if chart4 %}
+                <div class="chart-container">
+                    <img src="{{ chart4 }}" alt="Chart 4" />
+                    <div class="chart-title">Chart 4</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="report-footer">
+            <p>This report was automatically generated by Dashboard4DBs Analytics System</p>
+            <p>© 2025 Dashboard Analytics. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
+
+       

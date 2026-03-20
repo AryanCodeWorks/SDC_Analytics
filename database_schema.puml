@@ -1,0 +1,210 @@
+@startuml
+!theme plain
+
+entity "email_audit" {
+  + id : INTEGER
+    notification_id : TEXT
+    status : TEXT
+    message : TEXT
+    error_message : TEXT
+    version : INTEGER
+    created_date : TIMESTAMP
+    updated_date : TIMESTAMP
+    is_first_email_read : BOOLEAN
+}
+
+entity "templates_audit" {
+  + id : INTEGER
+    template_id_snapshot : INTEGER
+    created_by_name : TEXT
+    created_by_id : TEXT
+    notes : TEXT
+    format : TEXT
+    frequency : TEXT
+    day_to_send : TEXT
+    start_on : TEXT
+    custom_message : TEXT
+    status : TEXT
+    updated_by_id : TEXT
+    updated_by_name : TEXT
+    has_all_shiptos : BOOLEAN
+    has_all_divisions : BOOLEAN
+    has_all_plants : BOOLEAN
+    has_all_types : BOOLEAN
+    has_all_shipping_conditions : BOOLEAN
+    email_audit_id : INTEGER
+    created_date_snapshot : TIMESTAMP
+    updated_date_snapshot : TIMESTAMP
+    version : INTEGER
+    created_date : TIMESTAMP
+    updated_date : TIMESTAMP
+    last_reviewed_date : DATE
+}
+
+templates_audit }|--|| email_audit : email_audit_id
+entity "email_action_reference" {
+  + id : INTEGER
+    action : TEXT
+    is_active : BOOLEAN
+    version : INTEGER
+    created_date : TIMESTAMP
+    updated_date : TIMESTAMP
+}
+
+entity "email_action_audit" {
+  + id : INTEGER
+    email_audit_id : INTEGER
+    action_id : INTEGER
+    version : INTEGER
+    created_date : TIMESTAMP
+    updated_date : TIMESTAMP
+}
+
+email_action_audit }|--|| email_action_reference : action_id
+email_action_audit }|--|| email_audit : email_audit_id
+entity "division_audit" {
+  + id : INTEGER
+    division : TEXT
+    templates_audit_id : INTEGER
+    created_date_snapshot : TIMESTAMP
+    updated_date_snapshot : TIMESTAMP
+    version : INTEGER
+    created_date : TIMESTAMP
+    updated_date : TIMESTAMP
+}
+
+division_audit }|--|| templates_audit : templates_audit_id
+entity "external_contacts_audit" {
+  + id : INTEGER
+    full_name : TEXT
+    email_id : TEXT
+    is_egerdau_customer : BOOLEAN
+    user_type : TEXT
+    last_name : TEXT
+    last_logged_in_time : TIMESTAMP
+    is_deleted : BOOLEAN
+    first_name : TEXT
+    creation_time : TIMESTAMP
+    active_sold_to_number : TEXT
+    templates_audit_id : INTEGER
+    created_date_snapshot : TIMESTAMP
+    updated_date_snapshot : TIMESTAMP
+    version : INTEGER
+    created_date : TIMESTAMP
+    updated_date : TIMESTAMP
+}
+
+external_contacts_audit }|--|| templates_audit : templates_audit_id
+entity "gln_open_orders_aging_audit" {
+  + id : INTEGER
+    order_number : TEXT
+    order_item_number : INTEGER
+    segment : TEXT
+    sold_to_customer : TEXT
+    sold_to_name1 : TEXT
+    sold_to_name2 : TEXT
+    sold_to_name3 : TEXT
+    sold_to_name4 : TEXT
+    ship_to_customer : TEXT
+    ship_to_name1 : TEXT
+    ship_to_name2 : TEXT
+    ship_to_name3 : TEXT
+    ship_to_name4 : TEXT
+    ship_to_city : TEXT
+    ship_to_state : TEXT
+    ship_to_country : TEXT
+    plant : TEXT
+    plant_name : TEXT
+    plant_country : TEXT
+    material : TEXT
+    material_description : TEXT
+    planning_strategy : TEXT
+    planning_strategy_description : TEXT
+    requested_date : DATE
+    requested_quantity : REAL
+    quantity_on_delivery : REAL
+    quantity_on_shipment : REAL
+    quantity_shipped : REAL
+    stock_pegged_quantity : REAL
+    production_order_pegged_quantity : REAL
+    planned_order_pegged_quantity : REAL
+    other_pegged_quantity : REAL
+    stock_pegged_date : DATE
+    days_in_stock : INTEGER
+    block_resource : TEXT
+    previous_block_number : TEXT
+    previous_roll_date : DATE
+    next_block_number : TEXT
+    next_roll_date : DATE
+    days_since_last_rolling : INTEGER
+    days_until_next_rolling : INTEGER
+    balance_to_produce : REAL
+    sales_organization : TEXT
+    sales_organization_description : TEXT
+    distribution_channel : TEXT
+    distribution_channel_description : TEXT
+    division : TEXT
+    division_description : TEXT
+    order_type : TEXT
+    order_type_description : TEXT
+    order_created_on : TEXT
+    order_created_by : TEXT
+    order_item_created_on : TEXT
+    order_item_created_by : TEXT
+    data_load_timestamp_parquet : TEXT
+    aged_status : TEXT
+    scenario : TEXT
+    unique_id : TEXT
+    aged_days : INTEGER
+    sales_manager : TEXT
+    outside_sales_rep : TEXT
+    inside_rep : TEXT
+    confirmed_date : DATE
+    confirmed_qty : TEXT
+    open_balance_not_on_shipment : REAL
+    qm_lot : REAL
+    rolling_soon : TEXT
+    shipping_condition : TEXT
+    shipping_condition_description : TEXT
+    ship_to_inside_rep : TEXT
+    ship_to_outside_rep : TEXT
+    ship_to_sales_manager : TEXT
+    ship_to_sales_director : TEXT
+    order_po_number : TEXT
+    order_item_po_line : TEXT
+    business_data_po_number : TEXT
+    business_data_item_po_number : TEXT
+    business_data_item_po_line : TEXT
+    business_data_po_date : TEXT
+    business_data_item_po_date : TEXT
+    quote_id : TEXT
+    quote_description : TEXT
+    order_reason_description : TEXT
+    quality_management_lots_quantity : REAL
+    email_audit_id : INTEGER
+    created_date_snapshot : TIMESTAMP
+    updated_date_snapshot : TIMESTAMP
+    version : INTEGER
+    created_date : TIMESTAMP
+    updated_date : TIMESTAMP
+    production_type : TEXT
+    order_reason : TEXT
+    aged_balance_in_stock : REAL
+    in_stock_now : REAL
+    reassign_opportunity : TEXT
+    refresh_timestamp : TIMESTAMP
+    nudge_notification_qty : REAL
+}
+
+gln_open_orders_aging_audit }|--|| email_audit : email_audit_id
+entity "plants" {
+  + id : INTEGER
+    number : TEXT
+    name : TEXT
+    template_id : INTEGER
+    created_date : TIMESTAMP
+    updated_date : TIMESTAMP
+    version : INTEGER
+}
+
+@enduml

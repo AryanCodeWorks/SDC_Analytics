@@ -1,0 +1,559 @@
+{
+  "Opportunity": {
+    "description": "This table contains donation records including donor information, donation amount, campaign details, and billing address. It captures donation amount, payment method, and fulfillment status. Primary key is ID. Opportunity.CONTACTID = Contact.Id, Opportunity.CONTACTID = Actions_Taken.ContactId, Opportunity.CONTACTID = Contact_Interest.CONTACTID, Opportunity.CONTACTID = Fulfillment.CONTACTID, Opportunity.ACCOUNTID = Contact.AccountId, Opportunity.ACCOUNTID = Account.ID, Opportunity.CAMPAIGNID = Campaign.Id, Opportunity.CAMPAIGNID = Actions_Taken.CampaignId, Opportunity.CAMPAIGNID = Fulfillment.CAMPAIGNID.",
+    "columns": [
+      {
+        "name": "ID",
+        "type": "STRING",
+        "description": "Unique identifier for the donation record",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "true"
+      },
+      {
+        "name": "CONTACTID",
+        "type": "STRING",
+        "description": "Foreign key referencing the contact who made the donation",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "ACCOUNTID",
+        "type": "STRING",
+        "description": "Foreign key referencing the account associated with the donor",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "NAME",
+        "type": "STRING",
+        "description": "Name or description of the donation",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "AMOUNT",
+        "type": "FLOAT",
+        "description": "Amount given as donation",
+        "not_null": "true",
+        "default_value": 0.0,
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CLOSEDATE",
+        "type": "DATE",
+        "description": "Date the donation was closed",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CAMPAIGNID",
+        "type": "STRING",
+        "description": "Foreign key referencing the campaign associated with the donation",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "BUSINESS_UNIT__C",
+        "type": "STRING",
+        "description": "Business unit responsible for the donation. [Midwest, Mideast, National, Northeast, Southeast, Northwest, Southwest, East, West, North, South]",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "PAYMENT_TYPE__C",
+        "type": "STRING",
+        "description": "Type of payment used for the donation. [Check, Credit Card, ACH, PayPal, Wire Transfer]",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "SOURCE_CODE__C",
+        "type": "STRING",
+        "description": "Source code used to track the origin of the donation",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CAMPAIGN_CHANNEL__C",
+        "type": "STRING",
+        "description": "Channel through which the campaign was run. [Phone, Direct Mail, Social Media, Web, Email]",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CAMPAIGN_TYPE__C",
+        "type": "STRING",
+        "description": "Type of campaign. [Advocacy, Awareness, Grassroots, Fundraising]",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Fulfillment_Eligibility__c",
+        "type": "STRING",
+        "description": "Eligibility status for fulfillment. [Eligible, Not Eligible, Pending Review",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "NPSP__ACKNOWLEDGMENT_DATE__C",
+        "type": "DATE",
+        "description": "Date the donation was acknowledged",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "NPSP__ACKNOWLEDGMENT_STATUS__C",
+        "type": "STRING",
+        "description": "Acknowledgment status of the donation. [To Be Acknowledged, Do Not Acknowledge, Acknowledged ]",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "BILLING_CITY__C",
+        "type": "STRING",
+        "description": "City where the billing / donation is made",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "BILLING_COUNTRY__C",
+        "type": "STRING",
+        "description": "Country where the billing / donation is made",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "BILLING_STATE__C",
+        "type": "STRING",
+        "description": "State where the billing / donation is made",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "BILLING_STREET_LINE_2__C",
+        "type": "STRING",
+        "description": "Second line of the billing street address",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "BILLING_STREET__C",
+        "type": "STRING",
+        "description": "First line of the billing street address",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "BILLING_ZIP__C",
+        "type": "STRING",
+        "description": "Billing ZIP/postal code of the city where billing / donation is being made",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      }
+    ]
+  },
+  "Account": {
+    "description": "This table contains records of people who created accounts. Each record represents a unique identifier, name of the account holder, type of account, and account creation timestamp. The primary key is 'ID'. The following is the existing relationship with other tables Account.ID = Contact.AccountId",
+    "columns": [
+      {
+        "name": "ID",
+        "type": "STRING",
+        "description": "Unique identifier for each account record.",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "true"
+      },
+      {
+        "name": "NAME",
+        "type": "STRING",
+        "description": "Name of the household.",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "TYPE",
+        "type": "STRING",
+        "description": "Type or category of the household. [Household, Organization]",
+        "not_null": "true",
+        "default_value": "Household",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CREATEDDATE",
+        "type": "DATETIME",
+        "description": "Timestamp indicating when the household record was created.",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      }
+    ]
+  },
+  "Contact_Interest": {
+    "description": "This table captures the various interests associated with contacts and their related opportunities. Each record represents a specific interest linked to a contact through CONTACTID and to an opportunity through OPPORTUNITYID. The primary key is 'NAME'. Contact_Interest.CONTACTID = Contact.Id, Contact_Interest.OPPORTUNITYID = Opportunity.ID",
+    "columns": [
+      {
+        "name": "NAME",
+        "type": "STRING",
+        "description": "Unique identifier for the contact-interest record.",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "true"
+      },
+      {
+        "name": "CONTACTID",
+        "type": "STRING",
+        "description": "Foreign key referencing the Contact table, identifying the contact associated with this interest.",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "OPPORTUNITYID",
+        "type": "STRING",
+        "description": "Foreign key referencing the Opportunity table, linking the interest to a specific opportunity or campaign.",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Interest_Name",
+        "type": "STRING",
+        "description": "The name or category of the interest. [Financial Security, Medicare, Employment, Housing, Retirement Planning, Social Security, Healthcare] . These does not come under product category",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      }
+    ]
+  },
+  "Fulfillment": {
+    "description": "This table stores details about fulfillment actions related to contacts and opportunities. Each record represents an instance of a fulfillment activity where certain items or products were provided, along with the associated costs. The primary key is 'ID'. Fulfillment.CONTACTID = Opportunity.CONTACTID, Fulfillment.CAMPAIGNID = Opportunity.CAMPAIGNID.",
+    "columns": [
+      {
+        "name": "ID",
+        "type": "STRING",
+        "description": "Unique identifier for the fulfillment record.",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "true"
+      },
+      {
+        "name": "CONTACTID",
+        "type": "STRING",
+        "description": "Foreign key referencing the contact associated with this fulfillment.",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "ACTIONS_TAKEN_ID",
+        "type": "STRING",
+        "description": "Foreign key referencing the Actions_Taken associated with this fulfillment.",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CAMPAIGNID",
+        "type": "STRING",
+        "description": "Foreign key referencing the campaign associated with this fulfillment.",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "FULFILLMENT_COST__C",
+        "type": "FLOAT",
+        "description": "Cost of the fulfillment for the product",
+        "not_null": "false",
+        "default_value": "0.0",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "OPPORTUNITYID",
+        "type": "STRING",
+        "description": "Foreign key referencing the Opportunity associated with this fulfillment.",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "ITEMS__C",
+        "type": "INTEGER",
+        "description": "Number of items",
+        "not_null": "false",
+        "default_value": "0",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Product_Name",
+        "type": "STRING",
+        "description": "Name of the product associated with this fulfillment",
+        "not_null": "false",
+        "default_value": "null" ,
+        "is_primary_key": "false"
+      }
+    ]
+  },
+  "Contact":{
+  "description": "The Contact table stores detailed information about individual persons associated with different accounts. Each record represents a unique contact with personal details such as ID, AccountID, Name, Email, Phone, MailingStreet, MailingCity, MailingState, MailingPostalCode, CreatedDate.\n\nKeys Information:\n\n1. Id is the Primary Key\n2. AccountID is the Foreign Key referencing Account.Id\n3. Tables that reference Contact.Id are Opportunity, Action_Taken, Contact_Interest, Fullfillment.",
+  "columns": [
+    {
+      "name": "Id",
+      "type": "String",
+      "description": "Unique identifier for the contact record.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "true"
+    },
+    {
+      "name": "AccountId",
+      "type": "String",
+      "description": "Identifier of the Account associated with this Contact.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "Name",
+      "type": "String",
+      "description": "Full name of the contact person (first and last name).",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "Email",
+      "type": "String",
+      "description": "Email address of the contact. Used for communication and identification.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "Phone",
+      "type": "String",
+      "description": "Primary contact phone number of the Person.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "MailingStreet",
+      "type": "String",
+      "description": "Street address where the contact receives mail.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "MailingCity",
+      "type": "String",
+      "description": "City component of the contact’s mailing address.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "MailingState",
+      "type": "String",
+      "description": "State or province of the contact’s mailing address.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "MailingPostalCode",
+      "type": "String",
+      "description": "Postal or ZIP code of the contact’s mailing address.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "CreatedDate",
+      "type": "DateTime",
+      "description": "Timestamp when the contact record was created in the system.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    }
+  ]
+  },
+  "Campaign":{
+  "description": "This table stores information about marketing and fundraising campaigns. Each record represents a unique campaign with details such as its name, type, status, start and end dates, and performance metrics. The primary key is 'Id'. The following are the foreign keys of other tables\nCampaign.Id = Opportunity.CAMPAIGNID",
+  "columns": [
+    {
+      "name": "Id",
+      "type": "VARCHAR",
+      "description": "Unique identifier for the campaign / campaign ID",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "true"
+    },
+    {
+      "name": "Name",
+      "type": "VARCHAR",
+      "description": "Name of the campaign",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "Type",
+      "type": "VARCHAR",
+      "description": "Category or classification of the campaign [Advocacy, Awareness, Grassroots, Fundraising]",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "Status",
+      "type": "VARCHAR",
+      "description": "Current status of the campaign [Active, Inactive, Planned, Completed]",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "StartDate",
+      "type": "DATETIME",
+      "description": "Date when the campaign started",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "EndDate",
+      "type": "DATETIME",
+      "description": "Date when the campaign ended",
+      "not_null": "false",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "NumberSent",
+      "type": "INTEGER",
+      "description": "Number of communications sent as part of the campaign",
+      "not_null": "true",
+      "default_value": "0",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "NumberOfOpportunities",
+      "type": "INTEGER",
+      "description": "Number of opportunities generated from the campaign",
+      "not_null": "true",
+      "default_value": "0",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "ExpectedRevenue",
+      "type": "INTEGER",
+      "description": "Projected revenue from the campaign",
+      "not_null": "true",
+      "default_value": "0",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "ActualCost",
+      "type": "INTEGER",
+      "description": "Actual cost incurred for the campaign",
+      "not_null": "true",
+      "default_value": "0",
+      "is_primary_key": "false"
+    }
+  ]
+},
+  "Actions_Taken":
+{
+  "description": "This table contains individual records of specific non-monetary actions taken by a contact (e.g., signing a petition, sending a message to Congress). It is critical for measuring engagement with advocacy and campaign initiatives. Its primary key is 'ID', and it contains foreign keys 'ContactId' (linking to the Contact table) and 'CampaignId' (linking to the Campaign table). It is also linked to the Fulfillment table via the 'ID' column (as 'ACTIONS_TAKEN_ID' in Fulfillment).",
+  "columns": [
+    {
+      "name": "ID",
+      "type": "STRING",
+      "description": "Unique system identifier for this specific action record. This serves as the primary key.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "true"
+    },
+    {
+      "name": "ContactId",
+      "type": "STRING",
+      "description": "Foreign key linking to the ID of the Contact who performed this action.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "Action_Name",
+      "type": "STRING",
+      "description": "The descriptive name of the specific action taken (e.g., \"Tell Congress: Family caregivers need support!\").",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "Action_Type__c",
+      "type": "STRING",
+      "description": "The category or type of the action [Message Action, Petition, Survey Response, Event Attendance ]",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "CampaignId",
+      "type": "STRING",
+      "description": "Foreign key linking to the ID of the Campaign that prompted this action.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "Date_of_Action__c",
+      "type": "TIMESTAMP",
+      "description": "The date and time the contact successfully performed the action.",
+      "not_null": "true",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "Email_Send_Date__c",
+      "type": "TIMESTAMP",
+      "description": "The date and time an associated email was sent. Can be NULL if the action was not email-driven.",
+      "not_null": "false",
+      "default_value": "null",
+      "is_primary_key": "false"
+    },
+    {
+      "name": "Action_Processed__c",
+      "type": "INTEGER",
+      "description": "A flag indicating if the action has been fully processed (1 = Processed, 0 = Pending/Not Processed).",
+      "not_null": "true",
+      "default_value": "0",
+      "is_primary_key": "false"
+    }
+  ]
+}
+
+}

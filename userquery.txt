@@ -1,0 +1,1 @@
+Show each customer, the product they bought, quantity, and subtotal and respective dates too

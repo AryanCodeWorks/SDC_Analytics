@@ -1,0 +1,273 @@
+{
+    "bar": {
+        "description": "Compares values across different categories using rectangular bars.",
+        "show_axis_selectors": true,
+        "axes": {
+            "x": {
+                "name": "X-Axis (Category)",
+                "type": ["categorical", "temporal"],
+                "required": true,
+                "ui_mapping": "x"
+            },
+            "y": {
+                "name": "Y-Axis (Value)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "y"
+            }
+        }
+    },
+    "line": {
+        "description": "Shows trends over a continuous interval or time span.",
+        "show_axis_selectors": true,
+        "axes": {
+            "x": {
+                "name": "X-Axis (Time/Sequence)",
+                "type": ["temporal", "categorical", "numerical"],
+                "required": true,
+                "ui_mapping": "x"
+            },
+            "y": {
+                "name": "Y-Axis (Value)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "y"
+            }
+        }
+    },
+    "scatter": {
+        "description": "Displays the relationship between two numerical variables.",
+        "show_axis_selectors": true,
+        "axes": {
+            "x": {
+                "name": "X-Axis (Numerical)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "x"
+            },
+            "y": {
+                "name": "Y-Axis (Numerical)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "y"
+            }
+        }
+    },
+    "pie": {
+        "description": "Shows the proportion of categories as slices of a whole.",
+        "show_axis_selectors": true,
+        "axes": {
+            "labels": {
+                "name": "Labels (Categories)",
+                "type": ["categorical"],
+                "required": true,
+                "ui_mapping": "x"
+            },
+            "values": {
+                "name": "Values (Numeric)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "y"
+            }
+        }
+    },
+    "donut": {
+        "description": "Similar to a pie chart but with a hole in the center.",
+        "show_axis_selectors": true,
+        "axes": {
+            "labels": {
+                "name": "Labels (Categories)",
+                "type": ["categorical"],
+                "required": true,
+                "ui_mapping": "x"
+            },
+            "values": {
+                "name": "Values (Numeric)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "y"
+            }
+        }
+    },
+    "funnel": {
+        "description": "Visualizes the progressive reduction of data as it passes from one phase to another.",
+        "show_axis_selectors": true,
+        "axes": {
+            "x": {
+                "name": "Values (Numeric)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "y"
+            },
+            "y": { "name": "Stages (Categorical)", "type": ["categorical"], "required": true, "ui_mapping": "x" }
+        }
+    },
+    "treemap": {
+        "description": "Displays hierarchical data as a set of nested rectangles.",
+        "show_axis_selectors": true,
+        "axes": {
+            "labels": {
+                "name": "Labels (Categories)",
+                "type": ["categorical"],
+                "required": true,
+                "ui_mapping": "x"
+            },
+            "values": {
+                "name": "Values (Size)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "y"
+            }
+        }
+    },
+    "sunburst": {
+        "description": "Visualizes hierarchical data as a series of rings.",
+        "show_axis_selectors": true,
+        "axes": {
+            "labels": {
+                "name": "Labels (Categories)",
+                "type": ["categorical"],
+                "required": true,
+                "ui_mapping": "x"
+            },
+            "values": {
+                "name": "Values (Size)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "y"
+            }
+        }
+    },
+    "histogram": {
+        "description": "Represents the distribution of a single numerical variable.",
+        "show_axis_selectors": true,
+        "axes": {
+            "x": {
+                "name": "Data (Numerical)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "x"
+            }
+        }
+    },
+    "box": {
+        "description": "Displays the distribution of data based on a five-number summary.",
+        "show_axis_selectors": true,
+        "axes": {
+            "y": {
+                "name": "Values (Numerical)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "y"
+            },
+            "x": {
+                "name": "Category (Optional)",
+                "type": ["categorical"],
+                "required": false,
+                "ui_mapping": "x"
+            }
+        }
+    },
+    "area": {
+        "description": "Shows cumulative trends over time, with the area between the line and the axis filled.",
+        "show_axis_selectors": true,
+        "axes": {
+            "x": { "name": "X-Axis (Time/Category)", "type": ["temporal", "categorical"], "required": true, "ui_mapping": "x" },
+            "y": { "name": "Y-Axis (Value)", "type": ["numerical"], "required": true, "ui_mapping": "y" }
+        }
+    },
+    "waterfall": {
+        "description": "Visualizes the cumulative effect of sequential positive or negative values.",
+        "show_axis_selectors": true,
+        "axes": {
+            "x": { "name": "X-Axis (Category)", "type": ["categorical"], "required": true, "ui_mapping": "x" },
+            "y": { "name": "Y-Axis (Value)", "type": ["numerical"], "required": true, "ui_mapping": "y" }
+        }
+    },
+    "gantt": {
+        "description": "Illustrates project schedules, showing start and end dates of tasks. Requires specific date/time columns.",
+        "show_axis_selectors": true,
+        "axes": {
+            "task": {
+                "name": "Task",
+                "type": ["categorical"],
+                "required": true,
+                "ui_mapping": "x"
+            },
+            "start": {
+                "name": "Start Date",
+                "type": ["temporal"],
+                "required": true,
+                "ui_mapping": "y"
+            },
+            "end": {
+                "name": "End Date",
+                "type": ["temporal"],
+                "required": true,
+                "ui_mapping": "z"
+            }
+        }
+    },
+    
+    "gauge": {
+        "description": "Displays a single value within a given range, like a speedometer.",
+        "show_axis_selectors": true,
+        "axes": {
+            "value": {
+                "name": "Value",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "y"
+            }
+        }
+    },
+    "bullet": {
+        "description": "A variation of a bar chart that serves as a replacement for dashboard gauges and meters.",
+        "show_axis_selectors": true,
+        "axes": {
+            "value": {
+                "name": "Measure (Value)",
+                "type": ["numerical"],
+                "required": true,
+                "ui_mapping": "y"
+            },
+            "target": {
+                "name": "Target (Optional)",
+                "type": ["numerical"],
+                "required": false
+            }
+        }
+    },
+    "ribbon": {
+        "description": "Visualizes the range between two lines over a continuous variable, often time.",
+        "show_axis_selectors": true,
+        "axes": {
+            "x": { "name": "X-Axis (Time/Category)", "type": ["temporal", "categorical"], "required": true, "ui_mapping": "x" },
+            "y_upper": { "name": "Upper Bound (Y-Axis)", "type": ["numerical"], "required": true },
+            "y_lower": { "name": "Lower Bound (Y-Axis)", "type": ["numerical"], "required": true }
+        }
+    },
+    "bubble": {
+        "description": "Displays the relationship between two numerical variables, with a third variable determining marker size.",
+        "show_axis_selectors": true,
+        "axes": {
+            "x": { "name": "X-Axis (Numerical)", "type": ["numerical"], "required": true, "ui_mapping": "x" },
+            "y": { "name": "Y-Axis (Numerical)", "type": ["numerical"], "required": true, "ui_mapping": "y" },
+            "size": { "name": "Size (Numerical)", "type": ["numerical"], "required": false }
+        }
+    },
+    "table": {
+        "description": "Displays raw data in a tabular format.",
+        "show_axis_selectors": false,
+        "axes": {}
+    },
+    "sankey": {
+        "description": "Visualizes the flow from one set of values to another.",
+        "show_axis_selectors": false,
+        "axes": {
+            "source": { "name": "Source", "type": ["categorical"], "required": true },
+            "target": { "name": "Target", "type": ["categorical"], "required": true },
+            "value": { "name": "Value", "type": ["numerical"], "required": true }
+        }
+    }
+}

@@ -1,0 +1,90 @@
+@startuml
+!theme plain
+
+entity "Account" {
+    ID : TEXT
+    NAME : TEXT
+    TYPE : TEXT
+    CREATEDDATE : TIMESTAMP
+}
+
+entity "Contact" {
+    Id : TEXT
+    AccountId : TEXT
+    Name : TEXT
+    Email : TEXT
+    Phone : TEXT
+    MailingStreet : TEXT
+    MailingCity : TEXT
+    MailingState : TEXT
+    MailingPostalCode : INTEGER
+    CreatedDate : TIMESTAMP
+}
+
+entity "Campaign" {
+    Id : TEXT
+    Name : TEXT
+    Type : TEXT
+    Status : TEXT
+    StartDate : TIMESTAMP
+    EndDate : TIMESTAMP
+    NumberSent : INTEGER
+    NumberOfOpportunities : INTEGER
+    ExpectedRevenue : INTEGER
+    ActualCost : INTEGER
+}
+
+entity "Opportunity" {
+    ID : TEXT
+    CONTACTID : TEXT
+    ACCOUNTID : TEXT
+    NAME : TEXT
+    AMOUNT : REAL
+    CLOSEDATE : TIMESTAMP
+    CAMPAIGNID : TEXT
+    BUSINESS_UNIT__C : TEXT
+    PAYMENT_TYPE__C : TEXT
+    SOURCE_CODE__C : TEXT
+    CAMPAIGN_CHANNEL__C : TEXT
+    CAMPAIGN_TYPE__C : TEXT
+    Fulfillment_Eligibility__c : TEXT
+    NPSP__ACKNOWLEDGMENT_DATE__C : TIMESTAMP
+    NPSP__ACKNOWLEDGMENT_STATUS__C : TEXT
+    BILLING_CITY__C : TEXT
+    BILLING_COUNTRY__C : TEXT
+    BILLING_STATE__C : TEXT
+    BILLING_STREET_LINE_2__C : TEXT
+    BILLING_STREET__C : TEXT
+    BILLING_ZIP__C : INTEGER
+}
+
+entity "Actions_Taken" {
+    ID : TEXT
+    ContactId : TEXT
+    Action_Name : TEXT
+    Action_Type__c : TEXT
+    CampaignId : TEXT
+    Date_of_Action__c : TIMESTAMP
+    Email_Send_Date__c : TIMESTAMP
+    Action_Processed__c : INTEGER
+}
+
+entity "Contact_Interest" {
+    NAME : TEXT
+    CONTACTID : TEXT
+    OPPORTUNITYID : TEXT
+    Interest_Name : TEXT
+}
+
+entity "Fulfillment" {
+    ID : TEXT
+    CONTACTID : TEXT
+    ACTIONS_TAKEN_ID : TEXT
+    CAMPAIGNID : TEXT
+    FULFILLMENT_COST__C : REAL
+    OPPORTUNITYID : TEXT
+    ITEMS__C : INTEGER
+    Product_Name : TEXT
+}
+
+@enduml

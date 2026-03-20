@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Data Crafter Analytics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Add Prism.js for code highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/components/prism-sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/components/prism-python.min.js"></script>
+    <!-- Add Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+<!-- Top Navigation Bar -->
+<nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">🚀 Smart Data Crafter</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <span id="db-status-span" class="nav-link"><strong>DB:</strong> {{ db_info.name }} (<span id="db-connection-status">{{ db_info.connection_status }}</span>)</span>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="tablesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" >
+                        <span id="tables-dropdown-text">📁 Tables (0)</span>
+                    </a>
+                    <ul id="tables-dropdown-menu" class="dropdown-menu dropdown-menu-end" aria-labelledby="tablesDropdown">
+                        <li><a class="dropdown-item" href="#">Loading...</a></li>
+                    </ul>
+                </div>
+                <!-- Currency Selector Dropdown -->
+                <div class="nav-item dropdown ms-3">
+                    <a class="nav-link dropdown-toggle" href="#" id="currencyDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span id="currency-dropdown-text">💲 Currency</span>
+                    </a>
+                    <ul id="currency-dropdown-menu" class="dropdown-menu dropdown-menu-end" aria-labelledby="currencyDropdown">
+                        <li><a class="dropdown-item" href="#" data-symbol="$">USD ($)</a></li>
+                        <li><a class="dropdown-item" href="#" data-symbol="€">EUR (€)</a></li>
+                        <li><a class="dropdown-item" href="#" data-symbol="₹">INR (₹)</a></li>
+                        <li><a class="dropdown-item" href="#" data-symbol="£">GBP (£)</a></li>
+                    </ul>
+                </div>
+                <div class="form-check form-switch ms-3">
+                    <input class="form-check-input" type="checkbox" role="switch" id="theme-toggle">
+                    <label class="form-check-label" for="theme-toggle">Dark Mode</label>
+                </div>
+                <a href="/" class="btn btn-secondary btn-sm ms-3">🔄 Refresh</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Main content -->
+<main class="container-fluid">
+    <div class='header-gradient'>
+        <h1>Smart Data Crafter Analytics</h1>
+        <p>From Natural Language to Interactive Visualizations,Reports, and More</p>
+    </div>
+    <!-- Notification container -->
+    <div id="notification-container" style="position: fixed; top: 80px; right: 20px; z-index: 1050;"></div>
+
+    <div class="content-wrapper">
+            <!-- Tabs -->
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">📊 Dashboard Creation</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="nlp-tab" data-bs-toggle="tab" data-bs-target="#nlp" type="button" role="tab">📄 Report Generation</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="direct-query-tab" data-bs-toggle="tab" data-bs-target="#direct-query" type="button" role="tab">🔍 Direct Query & Insights</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="logs-tab" data-bs-toggle="tab" data-bs-target="#logs" type="button" role="tab" onclick="loadLogs()">📚 Report History</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="myTabContent">
+                <!-- Tab 1: Dashboard Creation -->
+                <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
+                    <h3 class="mt-4">📊 Business KPIs</h3>
+                    <div id="kpi-spinner" class="text-center" style="display: none;">
+                        <div class="spinner-border" role="status"></div>
+                        <p>🧠 AI is identifying key metrics...</p>
+                    </div>
+                    <div class="kpi-flex-wrapper">
+                      <div id="kpi-container"></div>
+                    </div>
+                    <hr>
+                    <h3 class="mt-4">🎯 AI-Generated Visualizations</h3>
+                    <button id="generate-insights-btn" class="btn btn-primary w-100 mb-3">🚀 Generate Smart Insights</button>
+                    <div id="insights-spinner" class="text-center" style="display: none;">
+                        <div class="spinner-border" role="status"></div>
+                        <p>🧠 AI is analyzing patterns...</p>
+                    </div>
+                    <div id="insights-container" class="row"></div>
+                </div>
+
+                <!-- Tab 2: Report Generation -->
+                <div class="tab-pane fade" id="nlp" role="tabpanel" aria-labelledby="nlp-tab">
+                    <h3 class="mt-4">📄 Generate AI Reasoning and  SQL queries with visualizations just by a  Natural Language Query</h3>
+                    <div class="mb-3">
+                        <textarea id="user-query-input" class="form-control" rows="3" placeholder="e.g., Show me customers with orders above average"></textarea>
+                    </div>
+                    <button id="generate-sql-btn" class="btn btn-primary w-100">🚀 Generate & Execute SQL</button>
+                    
+                    <div id="nlp-spinner" class="text-center mt-3" style="display: none;">
+                        <div class="spinner-border" role="status"></div>
+                        <p>🧠 AI is crafting SQL queries...</p>
+                    </div>
+
+                    <div id="nlp-reasoning-container" class="mt-4"></div>
+                    <div id="nlp-queries-container" class="mt-4"></div>
+                </div>
+
+                <!-- Tab 3: Direct Query & Insights -->
+                <div class="tab-pane fade" id="direct-query" role="tabpanel" aria-labelledby="direct-query-tab">
+                    <h3 class="mt-4">🔍 Ask a Question, Get Instant Insights</h3>
+                    <div class="mb-3">
+                        <textarea id="direct-query-input" class="form-control" rows="3" placeholder="e.g., Who are my top 5 customers by total spending?"></textarea>
+                    </div>
+                    <button id="direct-query-btn" class="btn btn-primary w-100">🚀 Get Insights</button>
+
+                    <div id="direct-query-spinner" class="text-center mt-3" style="display: none;">
+                        <div class="spinner-border" role="status"></div>
+                        <p>🧠 AI is generating insights...</p>
+                    </div>
+
+                    <div id="direct-query-results-container" class="mt-4" style="display: none;">
+                        <div id="direct-insights-container"></div>
+                        <div id="direct-data-container" class="mt-3"></div>
+                        <div id="direct-reasoning-container" class="mt-3"></div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Logs -->
+                <div class="tab-pane fade" id="logs" role="tabpanel" aria-labelledby="logs-tab">
+                    <h3 class="mt-4">📚 Query & Report Log</h3>
+                    <p>A history of your generated reports from the "Report Generation" tab.</p>
+                    <div class="d-flex justify-content-end mb-3">
+                        <button id="clear-logs-btn" class="btn btn-sm btn-outline-danger">Clear Report History</button>
+                    </div>
+                    <div id="logs-container">
+                        <!-- Log entries will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+    </div>
+</main>
+
+
+<!-- SQL Query Modal -->
+<div class="modal fade" id="sqlQueryModal" tabindex="-1" aria-labelledby="sqlQueryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="sqlQueryModalLabel">SQL Query</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <pre><code id="modal-sql-query-content"></code></pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" id="copy-sql-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+                <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+                <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+            </svg> Copy to Clipboard
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// --- Theme Toggle ---
+const themeToggle = document.getElementById('theme-toggle');
+const body = document.body;
+
+function applyTheme(theme) {
+    if (theme === 'dark') {
+        body.classList.add('dark-mode');
+        themeToggle.checked = true;
+    } else {
+        body.classList.remove('dark-mode');
+        themeToggle.checked = false;
+    }
+}
+
+themeToggle.addEventListener('change', () => {
+    const newTheme = themeToggle.checked ? 'dark' : 'light';
+    localStorage.setItem('dashboard-theme', newTheme);
+    applyTheme(newTheme);
+    // Force redraw of plotly charts with new theme
+    $('.plotly-chart-container').each(function() {
+        Plotly.relayout(this.id, { template: newTheme === 'dark' ? 'plotly_dark' : 'plotly_white' });
+    });
+});
+
+// --- Modal Logic for Displaying SQL ---
+const sqlQueryModal = document.getElementById('sqlQueryModal');
+sqlQueryModal.addEventListener('show.bs.modal', function (event) {
+    // Button that triggered the modal
+    const button = event.relatedTarget;
+    // Extract info from data-bs-* attributes
+    const sqlQuery = button.getAttribute('data-sql-query');
+    const kpiTitle = button.getAttribute('data-kpi-title');
+
+    // Update the modal's content.
+    const modalTitle = sqlQueryModal.querySelector('.modal-title');
+    const modalBodyCode = sqlQueryModal.querySelector('#modal-sql-query-content');
+
+    modalTitle.textContent = `SQL Query for: ${kpiTitle}`;
+    modalBodyCode.textContent = sqlQuery;
+});
+
+$('#copy-sql-btn').on('click', function() {
+    navigator.clipboard.writeText($('#modal-sql-query-content').text());
+});
+
+// --- Currency Conversion Logic ---
+const conversionRates = {
+    '$': 1,      // Base currency (USD)
+    '€': 0.93,   // Euro
+    '₹': 83.50,  // Indian Rupee
+    '£': 0.79    // British Pound
+};
+
+// --- Currency Selector ---
+function applyCurrency(symbol) {
+    localStorage.setItem('dashboard-currency', symbol);
+    $('#currency-dropdown-text').text(`💲 Currency (${symbol})`);
+
+    // Dynamically update all currency KPIs on the page without re-fetching
+    $('.kpi-value[data-is-currency="true"]').each(function() {
+        const kpiValueElement = $(this);
+        const rawValue = parseFloat(kpiValueElement.attr('data-raw-value'));
+        
+        if (!isNaN(rawValue)) {
+            const rate = conversionRates[symbol] || 1;
+            const convertedValue = rawValue * rate;
+            // Update the text with the new symbol and converted value
+            kpiValueElement.text(symbol + convertedValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        }
+    });
+
+    // Also update the suggested KPI if it exists
+    const suggestedKpiValue = $('#suggested-kpi-value');
+    if (suggestedKpiValue.length > 0 && suggestedKpiValue.data('is-currency')) {
+        const rawValue = parseFloat(suggestedKpiValue.data('raw-value'));
+        if (!isNaN(rawValue)) {
+            const rate = conversionRates[symbol] || 1;
+            const convertedValue = rawValue * rate;
+            suggestedKpiValue.text(symbol + convertedValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        }
+    }
+}
+
+$('#currency-dropdown-menu').on('click', '.dropdown-item', function(e) {
+    e.preventDefault();
+    const selectedSymbol = $(this).data('symbol');
+    applyCurrency(selectedSymbol);
+    showNotification(`Currency updated to ${selectedSymbol}.`, 'info');
+    // No longer need to call loadKpis()
+});
+
+    // --- Animation for counting numbers (updated to handle currency) ---
+    function animateValue(element, start, end, duration, prefix = '') {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            const current = Math.floor(progress * (end - start) + start);
+            element.text(prefix + current.toLocaleString());
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            }
+        };
+        window.requestAnimationFrame(step);
+    }
+
+function getNumericValue(str) {
+    if (typeof str === 'number') {
+        return str; // It's already a number, return it directly.
+    }
+    if (typeof str !== 'string') return 0; // If it's not a string or number, return 0.
+    // Remove commas and parse as float
+    const num = parseFloat(str.toString().replace(/,/g, ''));
+    return isNaN(num) ? 0 : num;
+}
+
+function loadInitialData() {
+    $.ajax({
+        url: '/api/initial_data',
+        type: 'GET',
+        success: function(data) {
+            // Update DB connection status
+            $('#db-connection-status').text(data.db_info.connection_status);
+
+            // Update tables dropdown
+            const tablesMenu = $('#tables-dropdown-menu');
+            const tablesText = $('#tables-dropdown-text');
+            tablesMenu.empty();
+            if (data.tables && data.tables.length > 0) {
+                tablesText.text(`📁 Tables (${data.tables.length})`);
+                data.tables.forEach(table => {
+                    tablesMenu.append(`<li><a class="dropdown-item" href="#">${table}</a></li>`);
+                });
+            } else {
+                tablesText.text(`📁 Tables (0)`);
+                tablesMenu.append('<li><a class="dropdown-item text-muted" href="#">No tables found</a></li>');
+            }
+
+            // Now that initial data is loaded, load the KPIs
+            loadKpis();
+        },
+        error: function() {
+            $('#db-connection-status').text('❌ Error Fetching Status');
+            $('#tables-dropdown-menu').html('<li><a class="dropdown-item text-danger" href="#">Error</a></li>');
+        }
+    });
+}
+
+    function loadKpis() {
+        const kpiContainer = $('#kpi-container');
+        kpiContainer.empty(); // Clear previous content
+
+        // 1. Show skeleton loaders
+        for (let i = 0; i < 3; i++) { // Display 3 placeholders
+            const placeholder = `<div class="kpi-placeholder" style="flex: 0 0 300px; margin-right: 1.5rem;"></div>`;
+            kpiContainer.append(placeholder);
+        }
+
+        $.ajax({
+            url: '/api/generate_kpis',
+            type: 'POST',
+            success: function(kpis) {
+                kpiContainer.empty(); // 2. Clear skeletons on success
+                if (kpis.length === 0) {
+                    $('#kpi-container').html('<div class="alert alert-warning">Could not auto-generate KPIs. Please try refreshing the page.</div>');
+                    return;
+                }
+                const animations = ['anim-fadeInUp', 'anim-fadeInLeft', 'anim-fadeInRight'];
+                kpis.forEach((kpi, index) => {
+                    const kpiValueId = `kpi-value-${index}`;
+                    const animationClass = animations[index % animations.length]; // Cycle through animations
+                    // 3. Append real cards with animations
+                    const kpiCardHtml = `
+                        <div class="kpi-card h-100 d-flex flex-column ${animationClass}" style="animation-delay: ${index * 150}ms; padding: 0.75rem;">
+                            <div class="kpi-card-body d-flex flex-column justify-content-center">
+                                <div class="kpi-title">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bar-chart-line-fill" viewBox="0 0 16 16"><path d="M11 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h1V7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7h1V2z"/></svg>
+                                    ${kpi.title}
+                                </div>
+                                ${kpi.label ? `<div class="kpi-label">${kpi.label}</div>` : '<div class="kpi-label">&nbsp;</div>'}
+                                <div class="kpi-value" id="${kpiValueId}" data-is-currency="${kpi.is_currency}" data-raw-value="${kpi.raw_value || 0}">0</div>
+                            </div>
+                            <div class="pt-3">
+                                <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#sqlQueryModal" data-sql-query="${kpi.query.replace(/"/g, '&quot;')}" data-kpi-title="${kpi.title}">View SQL Query</button>
+                            </div>
+                        </div>
+                    `;
+                    $('#kpi-container').append(kpiCardHtml);
+                    
+                    // Trigger the count-up animation
+                    const currencySymbol = localStorage.getItem('dashboard-currency') || '$';
+                    const conversionRate = conversionRates[currencySymbol] || 1;
+                    const displayValueRaw = kpi.is_currency ? (kpi.raw_value * conversionRate) : kpi.raw_value;
+                    const displayValueFormatted = kpi.is_currency ? `${currencySymbol}${displayValueRaw.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : kpi.value;
+                    const targetValue = getNumericValue(kpi.value);
+
+                    if (targetValue > 0) {
+                        // Animate only the number, then prepend symbol if needed
+                        animateValue($(`#${kpiValueId}`), 0, targetValue, 1500, kpi.is_currency ? '$' : '');
+                    } else {
+                        $(`#${kpiValueId}`).text(displayValueFormatted); // For non-numeric or zero values
+                    }
+                });
+                checkKpiLimit(); // Check limit after initial KPIs are loaded
+            },
+            error: function(err) {
+                kpiContainer.empty(); // Clear skeletons on error
+                $('#kpi-container').html('<div class="alert alert-danger">Error generating KPIs. Please check server logs.</div>');
+            }
+        });
+    }
+
+
+let vizConfig = {}; // Global variable for visualization configuration
+
+function loadVizConfig() {
+    return $.ajax({
+        url: '/viz_config.json',
+        type: 'GET',
+        success: function(data) {
+            vizConfig = data;
+            console.log("Visualization config loaded successfully.");
+        },
+        error: function() {
+            console.error("Failed to load visualization config.");
+            showNotification("Critical error: Failed to load visualization config.", "danger");
+        }
+    });
+}
+
+$(document).ready(function() {
+    // Apply saved theme on page load
+    const savedTheme = localStorage.getItem('dashboard-theme') || 'light';
+    applyTheme(savedTheme);
+    const savedCurrency = localStorage.getItem('dashboard-currency') || '$';
+    applyCurrency(savedCurrency);
+    loadLogs();
+    // Load viz config first, then the rest of the data
+    $.when(loadVizConfig()).done(function() {
+        loadInitialData(); // This will trigger KPI loading etc.
+    });
+
+    // Initialize Bootstrap tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) { return new bootstrap.Tooltip(tooltipTriggerEl); });
+});
+
+// Dynamically update --count CSS variable for KPI cards
+function updateKpiCount() {
+    const kpiContainer = document.getElementById('kpi-container');
+    if (kpiContainer) {
+        const count = kpiContainer.children.length;
+        kpiContainer.style.setProperty('--kpi-count', count > 0 ? count : 1);
+    }
+}
+
+// Call updateKpiFlexCount after adding/removing KPI cards
+const kpiObserver = new MutationObserver(updateKpiCount);
+if (document.getElementById('kpi-container')) {
+    kpiObserver.observe(document.getElementById('kpi-container'), { childList: true });
+}
+
+let insightsData = []; // Global array for insights data
+
+// --- Tab 1: AI-Generated Insights ---
+$('#generate-insights-btn').on('click', function() {
+    $('#insights-spinner').show();
+    $('#insights-container').empty();
+    $(this).remove(); // Remove the button after it's clicked
+
+    $.ajax({
+        url: '/api/generate_insights',
+        type: 'POST',
+        success: function(visualizations) {
+            insightsData = visualizations; // Store data globally
+            $('#insights-spinner').hide();
+            if (visualizations.length === 0) {
+                $('#insights-container').html('<div class="alert alert-warning">Could not generate insights.</div>');
+                return;
+            }
+            visualizations.forEach((viz, index) => {
+                if (!viz.graph_json) return; // Skip if no graph was generated
+
+                // Determine animation direction based on index (left/right)
+                const animationDirection = index % 2 === 0 ? 'slide-from-left' : 'slide-from-right';
+
+                const vizId = `viz-${index}`;
+                const col = `
+                    <div class="col-lg-6 mb-4 insight-card-animate ${animationDirection}">
+                        <div class="card plotly-chart-container h-100" id="insight-card-${index}">
+                            <div class="card-header text-center">
+                                <h5 class="card-title mb-0">${viz.insight}</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="${vizId}" style="height: 400px;"></div>
+                                <hr>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="btn-group">
+                                        <div class="dropup">
+                                            <button class="btn btn-primary btn-sm dropdown-toggle" type="button" id="aiChartDropdown-${index}" data-bs-toggle="dropdown" aria-expanded="false">
+                                            ✨ AI Suggestions <span data-bs-toggle="tooltip" data-bs-placement="top" title="${viz.suggestion_reason || 'AI suggestion based on data structure.'}">ⓘ</span>
+                                            </button>
+                                            <ul class="dropdown-menu" aria-labelledby="aiChartDropdown-${index}">
+                                                ${viz.viz_types.map(type => `<li><a class="dropdown-item" href="#" onclick="renderInsightVisualization(${index}, '${type}')">${type.charAt(0).toUpperCase() + type.slice(1)}</a></li>`).join('')}
+                                            </ul>
+                                        </div>
+                                        <div class="dropup">
+                                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle text-dark" type="button" id="otherChartDropdown-${index}" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                                Other Charts
+                                            </button>
+                                            <ul class="dropdown-menu" aria-labelledby="otherChartDropdown-${index}" id="other-charts-dropdown-${index}">
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#sqlQueryModal" data-sql-query="${viz.query.replace(/"/g, '&quot;')}" data-kpi-title="${viz.insight}">View SQL Query</button>
+                                </div>
+                                <div class="row mt-3 axis-selectors" id="insight-axis-selectors-${index}" style="display: none;">
+                                    <div class="col-md-6">
+                                        <label for="insight-x-axis-select-${index}" class="form-label form-label-sm">X-Axis</label>
+                                        <select id="insight-x-axis-select-${index}" class="form-select form-select-sm" onchange="updateInsightVisualization(${index})">
+                                            ${sortAxisColumns(viz.columns).map((col, i) => `<option value="${col}" ${i === 0 ? 'selected' : ''}>${formatColumnName(col)}</option>`).join('')}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="insight-y-axis-select-${index}" class="form-label form-label-sm">Y-Axis / Values</label>
+                                        <select id="insight-y-axis-select-${index}" class="form-select form-select-sm" onchange="updateInsightVisualization(${index})">
+                                            ${sortAxisColumns(viz.columns).map((col, i) => `<option value="${col}" ${i === 1 ? 'selected' : ''}>${formatColumnName(col)}</option>`).join('')}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                $('#insights-container').append(col);
+
+                renderInsightVisualization(index, viz.viz_types[0] || 'table'); // Initial render with the best suggestion
+                // Populate the "Other Charts" dropdown, excluding AI suggestions
+                populateOtherChartsDropdown(`other-charts-dropdown-${index}`, index, 'renderInsightVisualization', viz.viz_types);
+            });
+
+            // After adding cards to the DOM, set up the Intersection Observer to animate them on scroll
+            const animatedCards = document.querySelectorAll('.insight-card-animate');
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    } else {
+                        // This part is crucial: remove the class when it scrolls out of view
+                        // to reset the animation for the next time.
+                        entry.target.classList.remove('is-visible');
+                    }
+                });
+            }, {
+                threshold: 0.1 // Trigger when 10% of the element is visible
+            });
+
+            animatedCards.forEach(card => observer.observe(card));
+        },
+        complete: function() {
+            // Re-initialize tooltips after new content is added
+            $('[data-bs-toggle="tooltip"]').tooltip();
+        },
+        error: function(err) {
+            $('#insights-spinner').hide();
+            $('#insights-container').html('<div class="alert alert-danger">Error generating insights.</div>');
+        }
+    });
+});
+
+function populateOtherChartsDropdown(dropdownId, vizIndex, renderFunctionName, aiSuggestions = []) {
+    const dropdownMenu = $(`#${dropdownId}`);
+    const categories = {
+        "Comparisons": ["bar", "line", "scatter", "bubble", "radar"],
+        "Part-to-Whole": ["pie", "donut", "treemap", "sunburst"],
+        "Distribution": ["histogram", "box"],
+        "Flow": ["sankey", "funnel", "waterfall"],
+        "Indicators": ["gauge", "bullet"],
+        "Other": ["area", "ribbon", "heatmap"]
+    };
+
+    dropdownMenu.empty(); // Clear previous items
+
+    Object.keys(categories).forEach(categoryName => {
+        const chartsInCategory = categories[categoryName].filter(type => vizConfig[type] && !aiSuggestions.includes(type));
+        if (chartsInCategory.length > 0) {
+            let submenuHtml = `<li class="dropdown-submenu"><a class="dropdown-item dropdown-toggle" href="#">${categoryName}</a><ul class="dropdown-menu">`;
+            chartsInCategory.forEach(type => {
+                const chartName = type.charAt(0).toUpperCase() + type.slice(1);
+                submenuHtml += `<li><a class="dropdown-item" href="#" onclick="${renderFunctionName}(${vizIndex}, '${type}')">${chartName}</a></li>`;
+            });
+            submenuHtml += `</ul></li>`;
+            dropdownMenu.append(submenuHtml);
+        }
+    });
+    // Add table as a main option at the end
+    if (!aiSuggestions.includes('table')) {
+        dropdownMenu.append('<li><hr class="dropdown-divider"></li>');
+        dropdownMenu.append(`<li><a class="dropdown-item" href="#" onclick="${renderFunctionName}(${vizIndex}, 'table')">Table</a></li>`);
+    }
+}
+
+function sortAxisColumns(columns) {
+    if (!columns) return [];
+
+    const getSortScore = (columnName) => {
+        const lowerCol = columnName.toLowerCase();
+        // Highest priority for time-series and primary categories
+        if (lowerCol.includes('date') || lowerCol.includes('month') || lowerCol.includes('year')) return 1;
+        if (lowerCol.includes('category') || lowerCol.includes('status') || lowerCol.includes('type')) return 2;
+        if (lowerCol.includes('name')) return 3;
+        // Medium priority for other descriptive fields
+        if (lowerCol.includes('country') || lowerCol.includes('city') || lowerCol.includes('state')) return 4;
+        // Lower priority for numeric values (often on Y-axis)
+        const numericKeywords = ['total', 'amount', 'price', 'quantity', 'count', 'sum', 'avg', 'revenue', 'sales', 'cost', 'value'];
+        if (numericKeywords.some(kw => lowerCol.includes(kw))) return 5;
+        // Lowest priority for IDs and contact info
+        if (lowerCol.endsWith('_id')) return 98;
+        if (lowerCol.includes('email') || lowerCol.includes('phone') || lowerCol.includes('address')) return 99;
+        return 10; // Default for other columns
+    };
+
+    return [...columns].sort((a, b) => getSortScore(a) - getSortScore(b));
+}
+
+function formatColumnName(name) {
+    if (!name) return '';
+    // Replace underscores with spaces, then capitalize the first letter of each word.
+    return name.replace(/_/g, ' ')
+               .toLowerCase()
+               .replace(/\b\w/g, char => char.toUpperCase());
+}
+
+function updateInsightVisualization(index) {
+    // Get the currently active visualization type and re-render
+    // This function is now more complex as the type could be in either dropdown.
+    // For simplicity, we'll just re-render with the current axis values.
+    // A more robust solution would store the last-clicked vizType.
+    // For now, this will work when axis selectors are changed.
+}
+
+function getDynamicHoverTemplate(xCol, yCol, symbolOverride = null) {
+    const currencySymbol = symbolOverride || localStorage.getItem('dashboard-currency') || '$';
+    const currencyKeywords = ['revenue', 'sales', 'spending', 'value', 'price', 'amount', 'cost', 'discount', 'total'];
+    const yIsCurrency = currencyKeywords.some(keyword => yCol.toLowerCase().includes(keyword));
+    return yIsCurrency ? `<b>${xCol}</b>: %{x}<br><b>${yCol}</b>: ${currencySymbol}%{y:,.2f}<extra></extra>` : `<b>${xCol}</b>: %{x}<br><b>${yCol}</b>: %{y}<extra></extra>`;
+}
+
+function renderInsightVisualization(index, vizType) {
+    const vizData = insightsData[index];
+    const vizContainerId = `viz-${index}`;
+    const axisSelectors = $(`#insight-axis-selectors-${index}`);
+
+    // Update the active button text (optional, but good for UX)
+    // This part is more complex now with two dropdowns, so we can skip it for now
+    // or implement a more stateful solution.
+
+    const vizContainer = $(`#${vizContainerId}`);
+    vizContainer.empty();
+
+    if (!vizData || vizData.data_json.length === 0) {
+        vizContainer.html('<p class="text-muted">No data to display.</p>');
+        return;
+    }
+
+    const config = vizConfig[vizType];
+    if (!config) {
+        vizContainer.html(`<div class="alert alert-warning">Visualization type '${vizType}' is not configured.</div>`);
+        axisSelectors.hide();
+        return;
+    }
+
+    const df = vizData.data_json;
+    const columns = vizData.columns;
+    let fig = {};
+
+    // --- Configure UI based on viz_config.json ---
+    if (config.show_axis_selectors) {
+        axisSelectors.show();
+        const xAxisConfig = Object.values(config.axes).find(a => a.ui_mapping === 'x');
+        const yAxisConfig = Object.values(config.axes).find(a => a.ui_mapping === 'y');
+
+        // Update labels and visibility
+        const xAxisLabel = $(`label[for='insight-x-axis-select-${index}']`);
+        const yAxisLabel = $(`label[for='insight-y-axis-select-${index}']`);
+        
+        xAxisLabel.text(xAxisConfig ? xAxisConfig.name : 'X-Axis').parent().show();
+        
+        if (yAxisConfig) {
+            yAxisLabel.text(yAxisConfig.name).parent().show();
+        } else {
+            yAxisLabel.parent().hide(); // Hide Y-axis selector if not needed (e.g., histogram)
+        }
+    } else {
+        axisSelectors.hide();
+    }
+
+    try {
+        const xCol = $(`#insight-x-axis-select-${index}`).val();
+        const yCol = $(`#insight-y-axis-select-${index}`).val();
+        const xData = df.map(row => row[xCol]);
+        const yData = yCol ? df.map(row => row[yCol]) : null;
+        const hoverTemplate = getDynamicHoverTemplate(xCol, yCol);
+
+        if (vizType === 'bar') {
+            fig = { data: [{ type: 'bar', x: xData, y: yData, marker: { color: '#667eea' }, hovertemplate: hoverTemplate }] };
+        } else if (vizType === 'line') {
+            fig = { data: [{ type: 'scatter', mode: 'lines+markers', x: xData, y: yData, line: { shape: 'spline', color: '#764ba2' }, hovertemplate: hoverTemplate }] };
+        } else if (vizType === 'scatter') {
+            fig = { data: [{ type: 'scatter', mode: 'markers', x: xData, y: yData, marker: { size: 10, color: yData, colorscale: 'Viridis', showscale: true }, hovertemplate: hoverTemplate }] };
+        } else if (vizType === 'area') {
+            fig = { data: [{ type: 'scatter', x: xData, y: yData, fill: 'tozeroy', mode: 'none', hovertemplate: hoverTemplate }] };
+        } else if (vizType === 'pie' || vizType === 'donut') {
+            fig = { data: [{ type: 'pie', labels: xData, values: yData, hole: (vizType === 'donut' ? 0.4 : 0), hoverinfo: 'label+percent+name', textinfo: 'value' }] };
+        } else if (vizType === 'funnel') {
+            fig = { data: [{ type: 'funnel', y: xData, x: yData, textposition: "inside", textinfo: "value+percent initial" }] };
+        } else if (vizType === 'treemap' || vizType === 'sunburst') {
+            const rootLabel = "Total";
+            const labels = [rootLabel, ...xData];
+            const parents = ["", ...Array(xData.length).fill(rootLabel)];
+            const values = [yData.reduce((a, b) => a + b, 0), ...yData];
+            if (vizType === 'treemap') {
+                fig = { data: [{ type: 'treemap', labels: labels, parents: parents, values: values, textinfo: 'label+value', hoverinfo: 'label+value+percent parent+percent root' }] };
+            } else {
+                fig = { data: [{ type: 'sunburst', labels: labels, parents: parents, values: values, outsidetextfont: { "size": 20, "color": "#377eb8" }, leaf: { "opacity": 0.4 }, marker: { "line": { "width": 2 } } }] };
+            }
+        } else if (vizType === 'histogram') {
+            fig = { data: [{ type: 'histogram', x: xData }] };
+        } else if (vizType === 'box') {
+            fig = { data: [{ type: 'box', y: yData, x: xData, boxpoints: 'all', jitter: 0.3, pointpos: -1.8 }] };
+        } else if (vizType === 'table') {
+            fig = { data: [{ type: 'table', header: { values: columns, fill: { color: 'paleturquoise' }, align: 'left', font: { color: '#111' } }, cells: { values: columns.map(col => df.map(row => row[col])), fill: { color: 'lavender' }, align: 'left', font: { color: '#111' } } }] };
+        } else if (vizType === 'sankey' && columns.length >= 3) {
+            const sourceCol = columns[0], targetCol = columns[1], valueCol = columns[2];
+            const { nodes, links } = convertToSankey(df, sourceCol, targetCol, valueCol);
+            fig = { data: [{ type: 'sankey', orientation: 'h', node: { pad: 15, thickness: 30, line: { color: 'black', width: 0.5 }, label: nodes }, link: { source: links.source, target: links.target, value: links.value } }] };
+        } else {
+            // Handle newly added chart types
+            if (vizType === 'waterfall') {
+                fig = { data: [{ type: 'waterfall', x: xData, y: yData, connector: { line: { color: 'rgb(63, 63, 63)' } } }] };
+            } else if (vizType === 'radar') {
+                // Radar charts typically use 'r' for values and 'theta' for categories
+                // Map yData to r and xData to theta
+                fig = {
+                    data: [{
+                        type: 'scatterpolar',
+                        r: yData,
+                        theta: xData,
+                        fill: 'toself',
+                        name: vizData.insight // Use insight title as trace name
+                    }],
+                    layout: {
+                        polar: {
+                            radialaxis: { visible: true, range: [0, Math.max(...yData) * 1.1] } // Adjust range dynamically
+                        }
+                    }
+                };
+            } else if (vizType === 'bubble') {
+                // For bubble, we need x, y, and size. We'll use yData for y, xData for x,
+                // and try to find another numeric column for size if available, otherwise default size.
+                const numericCols = columns.filter(col => typeof df[0][col] === 'number');
+                const sizeCol = numericCols.find(col => col !== xCol && col !== yCol) || yCol; // Fallback to yCol for size if no other numeric
+                const sizeData = df.map(row => row[sizeCol]);
+                fig = { data: [{ type: 'scatter', mode: 'markers', x: xData, y: yData, marker: { size: sizeData, sizemode: 'area', sizeref: 2 * Math.max(...sizeData) / (40**2), sizemin: 4, color: yData, colorscale: 'Viridis', showscale: true }, hovertemplate: hoverTemplate }] };
+            } else if (vizType === 'gantt') {
+                // Gantt charts are complex and require specific x_start, x_end, y columns.
+                // The current generic X/Y selectors are not sufficient.
+                vizContainer.html('<div class="alert alert-info">Gantt charts require specific "Start Date", "End Date", and "Task Name" columns which cannot be configured with generic X/Y selectors. Please ensure your query provides these columns and consider using a custom rendering function.</div>');
+                return;
+            } else {
+            vizContainer.html(`<div class="alert alert-warning">This visualization type is not fully implemented or requires different data.</div>`);
+            return;
+            }
+        }
+
+        const layout = { margin: { t: 20, b: 40, l: 60, r: 20 }, template: (localStorage.getItem('dashboard-theme') || 'light') === 'dark' ? 'plotly_dark' : 'plotly_white' };
+        Plotly.newPlot(vizContainerId, fig, layout, { responsive: true });
+    } catch (e) {
+        console.error("Plotly error:", e);
+        vizContainer.html('<div class="alert alert-danger">Failed to render visualization.</div>');
+    }
+}
+
+let nlpResultsData = []; // Global array to store raw data for NLP results
+
+// --- Tab 2: Natural Language Query ---
+$('#generate-sql-btn').on('click', function() {
+    const userQuery = $('#user-query-input').val();
+    if (!userQuery) {
+        alert('Please enter a question.');
+        return;
+    }
+
+    $('#nlp-spinner').show();
+    $('#nlp-reasoning-container').empty();
+    $('#nlp-queries-container').empty();
+    nlpResultsData = []; // Clear previous data
+
+    $.ajax({
+        url: '/api/natural_language_query',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ query: userQuery }),
+        success: function(response) {
+            $('#nlp-spinner').hide();
+            const reasoningContainer = $('#nlp-reasoning-container');
+            nlpResultsData = response.results; // Store the raw data
+
+            if (response.reasoning) {
+                reasoningContainer.html(`
+                    <h3>💡 AI Reasoning</h3>
+                    <div class="alert alert-info">${response.reasoning}</div>
+                `);
+            }
+            renderNlpResultsContainer(nlpResultsData);
+
+            // Save the successful generation to logs
+            saveLog({ userQuery: userQuery, response: response });
+            showNotification('Report also saved to Logs tab.', 'success');
+        },
+        error: function(err) {
+            $('#nlp-spinner').hide();
+            $('#nlp-queries-container').html('<div class="alert alert-danger">An error occurred while processing your request.</div>');
+        }
+    });
+});
+
+function deleteNlpResult(indexToDelete) {
+    // Remove the item from the nlpResultsData array
+    nlpResultsData.splice(indexToDelete, 1);
+    // Re-render the entire container to update IDs and count
+    renderNlpResultsContainer(nlpResultsData);
+}
+
+function renderNlpResultsContainer(resultsData) {
+    let html = '';
+    const queriesContainer = $('#nlp-queries-container');
+    queriesContainer.empty(); // Clear only the queries section
+
+    if (resultsData.length > 0) {
+        html += `<h3>📝 Generated Queries (${resultsData.length})</h3>`;
+        resultsData.forEach((result, index) => {
+            const resultId = `nlp-result-${index}`;
+            html += `
+                <div class="card mb-3" id="${resultId}">
+                    <div class="card-header d-flex justify-content-between align-items-center p-2">
+                        <span>
+                            <strong>Query ${index + 1}</strong> (${result.rows} rows returned)
+                        </span>
+                        <button type="button" class="btn-close" aria-label="Close" onclick="deleteNlpResult(${index})" title="Remove this query from the report"></button>
+                    </div>`;
+
+            if (result.rows > 0) {
+                html += `
+                        <div class="card-body">
+                            ${result.insights ? `
+                                <div class="alert alert-light">
+                                    <p style="white-space: pre-wrap;">${result.insights.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>
+                                </div>
+                            ` : ''}
+                        <div class="card-body">
+                            <button class="btn btn-outline-secondary btn-sm mb-3" data-bs-toggle="modal" data-bs-target="#sqlQueryModal" data-sql-query="${result.query.replace(/"/g, '&quot;')}" data-kpi-title="Query ${index + 1}">View Generated SQL</button>
+                            <hr>
+                            <div class="btn-toolbar mb-2 justify-content-between" role="toolbar">
+                                <div class="btn-group me-2 btn-group-sm" role="group">
+                                    <!-- Buttons will be dynamically generated here -->
+                                </div>
+                            </div>
+                            <div class="row mt-2 axis-selectors" id="axis-selectors-${index}" style="display: none;">
+                                <div class="col-md-6">
+                                    <label for="x-axis-select-${index}" class="form-label form-label-sm">X-Axis</label>
+                                    <select id="x-axis-select-${index}" class="form-select form-select-sm" onchange="updateNlpVisualization(${index})">
+                                        ${sortAxisColumns(result.columns).map((col, i) => `<option value="${col}" ${i === 0 ? 'selected' : ''}>${formatColumnName(col)}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="y-axis-select-${index}" class="form-label form-label-sm">Y-Axis</label>
+                                    <select id="y-axis-select-${index}" class="form-select form-select-sm" onchange="updateNlpVisualization(${index})">
+                                        ${sortAxisColumns(result.columns).map((col, i) => `<option value="${col}" ${i === 1 ? 'selected' : ''}>${formatColumnName(col)}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="nlp-viz-${index}" class="nlp-viz-container" style="min-height: 300px;">
+                                <!-- Visualization will be rendered here -->
+                            </div>
+                        </div>`;
+            } else {
+                html += `<div class="card-body"><p class="text-muted">No data returned for this query.</p></div>`;
+            }
+            html += `</div>`;
+        });
+    } else {
+        html += '<div class="alert alert-warning">No results were generated for this query.</div>';
+    }
+
+    queriesContainer.html(html);
+
+    // Render the default view (table) for each result
+    resultsData.forEach((_, index) => {
+        const resultData = resultsData[index];
+        if (resultData.rows > 0) {
+            // Dynamically create buttons for this result
+            const buttonGroup = $(`#nlp-result-${index} .btn-group`);
+            const recommendedTypes = resultData.viz_types.slice(0, 4); // Get top 4 recommendations
+
+            buttonGroup.empty();
+            recommendedTypes.forEach((type, btnIndex) => {
+                const chartName = type.charAt(0).toUpperCase() + type.slice(1);
+                const buttonHtml = `<button type="button" class="btn btn-outline-primary ${btnIndex === 0 ? 'active' : ''}" onclick="renderNlpVisualization(${index}, '${type}')">${chartName}</button>`;
+                buttonGroup.append(buttonHtml);
+            });
+
+            renderNlpVisualization(index, recommendedTypes[0] || 'table');
+        }
+    });
+
+}
+
+function updateNlpVisualization(index) {
+    // Get the currently active visualization type and re-render
+    const activeBtn = $(`#nlp-result-${index} .btn-group .active`)[0];
+    const vizType = activeBtn ? activeBtn.textContent.trim().toLowerCase() : 'table';
+    renderNlpVisualization(index, vizType || 'table');
+}
+
+function renderNlpVisualization(index, vizType) {
+    const resultData = nlpResultsData[index];
+    const vizContainer = $(`#nlp-viz-${index}`);
+    const buttonGroup = $(`#nlp-result-${index} .btn-group`);
+    const axisSelectors = $(`#axis-selectors-${index}`);
+
+    // Update active button
+    buttonGroup.find('button').removeClass('active');
+    buttonGroup.find(`button:contains('${vizType.charAt(0).toUpperCase() + vizType.slice(1)}')`).addClass('active');
+
+    vizContainer.empty();
+
+    if (!resultData || resultData.data_json.length === 0) {
+        vizContainer.html('<p class="text-muted">No data to display.</p>');
+        return;
+    }
+
+    renderGenericVisualization(vizContainer, resultData, vizType, `x-axis-select-${index}`, `y-axis-select-${index}`, axisSelectors, `Query ${index + 1} Result`);
+}
+
+// --- Tab 3: Direct Query & Insights ---
+$('#direct-query-btn').on('click', function() {
+    const userQuery = $('#direct-query-input').val();
+    if (!userQuery) {
+        alert('Please enter a question to get insights.');
+        return;
+    }
+
+    $('#direct-query-spinner').show();
+    $('#direct-query-results-container').hide();
+
+    $.ajax({
+        url: '/api/direct_query',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ query: userQuery }),
+        success: function(response) {
+            $('#direct-query-spinner').hide();
+            $('#direct-query-results-container').show();
+
+            // Render Insights
+            const insightsContainer = $('#direct-insights-container');
+            const insightsHtml = `
+                <div class="alert alert-light">
+                    <p style="white-space: pre-wrap;">${response.insights.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>
+                </div>`;
+            insightsContainer.html(insightsHtml); // Clear previous content and add new insights
+            
+            // Render Suggested KPI and "Add" button if it exists
+            if (response.suggested_kpi && response.suggested_kpi.title && response.suggested_kpi.value) {
+                const kpi = response.suggested_kpi;
+                const currencySymbol = localStorage.getItem('dashboard-currency') || '$';
+                const conversionRate = conversionRates[currencySymbol] || 1;
+                let displayValue = kpi.value || 'N/A';
+
+                if (kpi.is_currency && kpi.raw_value) {
+                    const convertedValue = kpi.raw_value * conversionRate;
+                    displayValue = currencySymbol + convertedValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                }
+
+                const suggestedKpiHtml = `
+                    <div class="card bg-light mt-3">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title mb-1">Suggested KPI</h6>
+                                <p class="card-text mb-0"><strong>${kpi.title}${kpi.label ? ` (${kpi.label})` : ''}:</strong> 
+                                <span id="suggested-kpi-value" data-is-currency="${kpi.is_currency}" data-raw-value="${kpi.raw_value || 0}">${displayValue}</span></p>
+                            </div>
+                            <button class="btn btn-success btn-sm" id="add-kpi-btn" data-title="${response.suggested_kpi.title}" data-value="${response.suggested_kpi.value}" data-label="${response.suggested_kpi.label || ''}" data-query="${response.sql_query.replace(/"/g, '&quot;')}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle-fill" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3v-3z"/></svg>
+                                Add to KPIs
+                            </button>
+                        </div>
+                    </div>
+                `;
+                insightsContainer.append(suggestedKpiHtml);
+            }
+
+            // Render Reasoning and SQL
+            const reasoningHtml = `
+                <div class="d-flex align-items-center mb-2">
+                    <h3 class="mb-0 me-3">💡 AI Reasoning &amp; SQL</h3>
+                    <button class="btn btn-sm btn-primary" id="direct-copy-sql-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/></svg>
+                        Copy SQL
+                    </button>
+                </div>
+                <div class="alert alert-info"><strong>Reasoning:</strong> ${response.reasoning}</div>
+                <pre><code id="direct-sql-query-content">${response.sql_query}</code></pre>`;
+            $('#direct-reasoning-container').html(reasoningHtml);
+
+            // Add click listener for the new copy button
+            $('#direct-copy-sql-btn').on('click', function() {
+                navigator.clipboard.writeText($('#direct-sql-query-content').text());
+            });
+
+            // Render Data Table
+            $('#direct-data-container').html(`<h3>📋 Result Data</h3>${response.df_html}`);
+        },
+        error: function(err) {
+            $('#direct-query-spinner').hide();
+            $('#direct-query-results-container').html('<div class="alert alert-danger">An error occurred. Please check the console and server logs.</div>').show();
+        }
+    });
+});
+
+// Use a delegated event handler for the dynamically created "Add to KPIs" button
+$(document).on('click', '#add-kpi-btn', function() {
+    const button = $(this);
+    const title = button.data('title');
+    const value = button.data('value');
+    const query = button.data('query');
+    const label = button.data('label'); // Retrieve the new label
+
+    // Check limit before attempting to add
+    if ($('#kpi-container .kpi-card').length >= 7) {
+        showNotification('KPI limit of 7 reached. Please remove one to add another.', 'warning');
+        return;
+    }
+
+    const success = addCustomKpi(title, value, query, label); // Pass label to the function
+    if (success) {
+        button.text('Added!').removeClass('btn-success').addClass('btn-secondary').prop('disabled', true);
+        showNotification(`KPI "${title}" was added to the dashboard.`);
+        checkKpiLimit(); // Re-check the limit after adding
+    }
+});
+
+function addCustomKpi(title, value, query, label) {
+    const kpiContainer = $('#kpi-container');
+    const kpiCount = kpiContainer.children('.kpi-card').length;
+    if (kpiCount >= 7) {
+        showNotification('Cannot add KPI: Limit of 7 has been reached.', 'warning');
+        return false; // Indicate failure
+    }
+    const kpiValueId = `kpi-value-custom-${kpiCount}`;
+
+    const newKpiCard = `
+        <div class="kpi-card h-100 d-flex flex-column anim-fadeInUp" style="border-top-color: #28a745; position: relative; min-width: 0; padding: 0.75rem;">
+            <button type="button" class="btn-close" aria-label="Close" style="position: absolute; top: 10px; right: 10px;" onclick="this.closest('.kpi-card').remove(); showNotification('Custom KPI removed.', 'info'); checkKpiLimit();"></button>
+            <div class="kpi-card-body d-flex flex-column justify-content-center">
+                <div class="kpi-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-lightbulb-fill" viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13h-5a.5.5 0 0 1-.46-.302l-.761-1.77a1.964 1.964 0 0 0-.453-.618A5.984 5.984 0 0 1 2 6zm3 8.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1-.5-.5z"/></svg>
+                    ${title}${label ? ` (${label})` : ''} (Custom)
+                </div>
+                <div class="kpi-label">&nbsp;</div>
+                <div class="kpi-value" id="${kpiValueId}" style="color: #28a745;" data-is-currency="true" data-raw-value="${getNumericValue(value) || 0}"></div>
+            </div>
+            <div class="pt-3">
+                <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#sqlQueryModal" data-sql-query="${query.replace(/"/g, '&quot;')}" data-kpi-title="${title}">View SQL Query</button>
+            </div>
+        </div>
+    `;
+    kpiContainer.append(newKpiCard);
+
+    // Animate the new KPI value
+    // Ensure 'value' is treated as a string before processing
+    const valueStr = String(value);
+    const currencySymbol = localStorage.getItem('dashboard-currency') || '$';
+    const conversionRate = conversionRates[currencySymbol] || 1;
+    const targetValue = getNumericValue(valueStr);
+    const convertedValue = targetValue * conversionRate;
+
+    // Check if the original value was a valid number for animation.
+    if (typeof value !== 'undefined' && value !== null && !isNaN(parseFloat(valueStr.replace(/,/g, '')))) {
+        // Animate with the converted value
+        animateValue($(`#${kpiValueId}`), 0, convertedValue, 1500, currencySymbol);
+    } else {
+        // Otherwise, just set the text (handles text values, or fallback to 'N/A').
+        const displayValue = valueStr || 'N/A'; // This case is unlikely for currency but good for fallback
+        $(`#${kpiValueId}`).text(`${currencySymbol}${displayValue}`);
+    }
+    return true; // Indicate success
+}
+
+function checkKpiLimit() {
+    const kpiCount = $('#kpi-container .kpi-card').length;
+    const addBtn = $('#add-kpi-btn');
+
+    if (addBtn.length > 0 && !addBtn.text().includes('Added!')) {
+        if (kpiCount >= 7) {
+            addBtn.prop('disabled', true);
+            // Add a tooltip to explain why it's disabled
+            if (!addBtn.attr('data-bs-original-title')) {
+                new bootstrap.Tooltip(addBtn[0], { title: 'KPI limit (7) reached' });
+            }
+        } else {
+            addBtn.prop('disabled', false);
+            // Remove tooltip if it exists
+            const tooltip = bootstrap.Tooltip.getInstance(addBtn[0]);
+            if (tooltip) tooltip.dispose();
+        }
+    }
+}
+
+function showNotification(message, type = 'success') {
+    const notificationId = `notification-${Date.now()}`;
+    const notificationHtml = `
+        <div id="${notificationId}" class="toast show align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-${type} text-white">
+                <strong class="me-auto">${type === 'success' ? 'Success' : 'Notification'}</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body">
+                ${message}
+            </div>
+        </div>
+    `;
+    $('#notification-container').append(notificationHtml);
+    // Automatically remove the toast after 5 seconds
+    setTimeout(() => $(`#${notificationId}`).remove(), 5000);
+}
+
+$('#clear-logs-btn').on('click', function() {
+    if (confirm('Are you sure you want to delete all logs? This cannot be undone.')) {
+        localStorage.removeItem('dashboard-logs');
+        loadLogs(); // Reload the log view to show it's empty
+        showNotification('All logs have been cleared.', 'info');
+    }
+});
+// --- Logging Functions ---
+function saveLog(logData) {
+    let logs = JSON.parse(localStorage.getItem('dashboard-logs') || '[]');
+    const logEntry = {
+        id: `log-${Date.now()}`,
+        timestamp: new Date().toISOString(),
+        userQuery: logData.userQuery,
+        reasoning: logData.response.reasoning,
+        results: logData.response.results // Store the full results
+    };
+
+    // Minimize all other logs before adding the new one
+    $('.log-entry .collapse').removeClass('show');
+    $('.log-entry .toggle-log-btn').attr('aria-expanded', 'false');
+
+    logs.unshift(logEntry); // Add new log to the beginning
+    localStorage.setItem('dashboard-logs', JSON.stringify(logs));
+    renderLogEntry(logEntry, true); // Render the new entry at the top
+}
+
+function loadLogs() {
+    const logsContainer = $('#logs-container');
+    logsContainer.empty();
+    const logs = JSON.parse(localStorage.getItem('dashboard-logs') || '[]');
+    if (logs.length === 0) {
+        logsContainer.html('<div class="alert alert-info">No logs yet. Generate a report in the "Report Generation" tab to see it here.</div>');
+    } else {
+        logs.forEach(log => renderLogEntry(log, false));
+    }
+}
+
+function renderLogEntry(log, isNew) {
+    const logsContainer = $('#logs-container');
+    if (logsContainer.children().length === 1 && logsContainer.children().first().hasClass('alert')) {
+        logsContainer.empty(); // Clear the "No logs yet" message
+    }
+
+    let resultsHtml = '';
+    if (log.results) {
+        log.results.forEach((result, index) => {
+            const vizId = `log-viz-${log.id}-${index}`;
+            const axisSelectorsId = `log-axis-selectors-${log.id}-${index}`;
+            const xAxisId = `log-x-axis-select-${log.id}-${index}`;
+            const yAxisId = `log-y-axis-select-${log.id}-${index}`;
+
+            // Create placeholders for visualizations that will be rendered by Plotly later
+            resultsHtml += `
+                <div class="card mb-3" id="log-result-card-${log.id}-${index}">
+                    <div class="card-header d-flex justify-content-between align-items-center p-2">
+                        <span><strong>Query ${index + 1}</strong> (${result.rows} rows)</span>
+                        <button type="button" class="btn-close" aria-label="Close" onclick="deleteLogQueryResult('${log.id}', ${index})" title="Remove this query from the log"></button>
+                    </div>
+                    <div class="card-body">
+                        ${result.insights ? `<div class="alert alert-light"><p style="white-space: pre-wrap;">${result.insights.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p></div>` : ''}
+                        <button class="btn btn-outline-secondary btn-sm mb-2" data-bs-toggle="modal" data-bs-target="#sqlQueryModal" data-sql-query="${result.query.replace(/"/g, '&quot;')}" data-kpi-title="Logged Query ${index + 1}">View SQL</button>
+                        <hr>
+                        <div class="btn-toolbar mb-2" role="toolbar">
+                            <div class="btn-group me-2 btn-group-sm" role="group">` +
+                                `<!-- Buttons will be dynamically generated here -->` +
+                            `</div>
+                        </div>
+                        <div class="row mt-2 axis-selectors" id="${axisSelectorsId}" style="display: none;">
+                            <div class="col-md-6"><label for="${xAxisId}" class="form-label form-label-sm">X-Axis</label><select id="${xAxisId}" class="form-select form-select-sm" onchange="updateLogVisualization('${log.id}', ${index})">${sortAxisColumns(result.columns).map((c,i) => `<option value='${c}' ${i===0 ? 'selected' : ''}>${formatColumnName(c)}</option>`).join('')}</select></div>
+                            <div class="col-md-6"><label for="${yAxisId}" class="form-label form-label-sm">Y-Axis</label><select id="${yAxisId}" class="form-select form-select-sm" onchange="updateLogVisualization('${log.id}', ${index})">${sortAxisColumns(result.columns).map((c,i) => `<option value='${c}' ${i===1 ? 'selected' : ''}>${formatColumnName(c)}</option>`).join('')}</select></div>
+                        </div>
+                        <div id="${vizId}" class="log-viz-container" style="min-height: 300px;"></div>
+                        <div id="log-data-${log.id}-${index}" style="display: none;">${JSON.stringify(result)}</div>                    </div>
+                </div>
+            `;
+        });
+    }
+
+    const collapseId = `collapse-${log.id}`;
+    const isExpanded = isNew ? 'true' : 'false';
+    const showClass = isNew ? 'show' : '';
+
+    const logHtml = `
+        <div class="card log-entry mb-4" id="${log.id}">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                <div class="log-header-title me-3">
+                    <span class="fw-bold">Query:</span> "${log.userQuery}"
+                </div>
+                <div class="log-header-actions d-flex align-items-center ms-auto">
+                    <span class="minimized-log-actions me-3">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="downloadLog('${log.id}', 'png')">Download PNG</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="downloadLog('${log.id}', 'preview')">Preview PDF</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="downloadLog('${log.id}', 'pdf')">Download PDF</button>
+                    </span>
+                    <small class="text-muted me-3">${new Date(log.timestamp).toLocaleString()}</small>
+                    <button class="btn btn-sm btn-outline-secondary me-2 toggle-log-btn" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}" aria-expanded="${isExpanded}" aria-controls="${collapseId}">
+                        <span class="icon-expand"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrows-angle-expand" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5.828 10.172a.5.5 0 0 0-.707 0l-4.096 4.096V11.5a.5.5 0 0 0-1 0v3.975a.5.5 0 0 0 .5.5H4.5a.5.5 0 0 0 0-1H1.732l4.096-4.096a.5.5 0 0 0 0-.707m4.344-4.344a.5.5 0 0 0 0 .707l4.096 4.096H11.5a.5.5 0 1 0 0 1h3.975a.5.5 0 0 0 .5-.5V11.5a.5.5 0 0 0-1 0v2.768l-4.096-4.096a.5.5 0 0 0-.707 0zM.5 4.5A.5.5 0 0 0 1 5v2.768l4.096-4.096a.5.5 0 0 0 .707 0l4.096 4.096V5a.5.5 0 1 0-1 0v2.768l-4.096-4.096a.5.5 0 0 0-.707 0L1.732 7.268V5a.5.5 0 0 0-.5-.5m15 0a.5.5 0 0 0-.5.5v2.768l-4.096-4.096a.5.5 0 0 0-.707 0L6.121 7.268V5a.5.5 0 0 0-1 0v2.768l4.096 4.096a.5.5 0 0 0 .707 0l4.096-4.096V11.5a.5.5 0 1 0 1 0V5a.5.5 0 0 0-.5-.5"/></svg></span>
+                        <span class="icon-contract"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrows-angle-contract" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M.172 15.828a.5.5 0 0 0 .707 0l4.096-4.096V14.5a.5.5 0 1 0 1 0v-3.975a.5.5 0 0 0-.5-.5H1.5a.5.5 0 0 0 0 1h2.768L.172 15.121a.5.5 0 0 0 0 .707zM15.828.172a.5.5 0 0 0-.707 0l-4.096 4.096V1.5a.5.5 0 1 0-1 0v3.975a.5.5 0 0 0 .5.5H14.5a.5.5 0 0 0 0-1h-2.768L15.828.879a.5.5 0 0 0 0-.707z"/></svg></span>
+                    </button>
+                    <button type="button" class="btn-close" aria-label="Close" onclick="deleteLog('${log.id}')"></button>
+                </div>
+            </div>
+            <div class="collapse ${showClass}" id="${collapseId}">
+                <div class="card-body">
+                    <div class="log-content">
+                        <h5>💡 AI Reasoning</h5>
+                        <div class="alert alert-info">${log.reasoning || 'No reasoning provided.'}</div>
+                        <h5>📝 Generated Queries & Insights</h5>
+                        ${resultsHtml}
+                    </div>
+                </div>
+                <div class="card-footer text-end">
+                    <span class="maximized-log-actions">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="downloadLog('${log.id}', 'png')">Download as PNG</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="downloadLog('${log.id}', 'preview')">Preview PDF</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="downloadLog('${log.id}', 'pdf')">Download as PDF</button>
+                    </span>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    if (isNew) {
+        logsContainer.prepend(logHtml);
+    } else {
+        logsContainer.append(logHtml);
+    }
+
+    // After adding the HTML, find the viz containers and render the charts/tables
+    if (log.results) {
+        log.results.forEach((result, index) => {
+            if (result.rows > 0) {
+                // Dynamically create buttons for this log entry
+                const buttonGroup = $(`#log-result-card-${log.id}-${index} .btn-group`);
+                buttonGroup.empty();
+                Object.keys(vizConfig).filter(type => vizConfig[type].show_axis_selectors || type === 'table').forEach(type => {
+                    const chartName = type.charAt(0).toUpperCase() + type.slice(1);
+                    const buttonHtml = `<button type="button" class="btn btn-outline-primary ${type === 'table' ? 'active' : ''}" onclick="renderLogVisualization('${log.id}', ${index}, '${type}')">${chartName}</button>`;
+                    buttonGroup.append(buttonHtml);
+                });
+                renderLogVisualization(log.id, index, 'table'); // Default to table view
+            }
+        });
+    }
+}
+
+function deleteLog(logId) {
+    if (confirm('Are you sure you want to delete this log entry?')) {
+        let logs = JSON.parse(localStorage.getItem('dashboard-logs') || '[]');
+        const updatedLogs = logs.filter(log => log.id !== logId);
+        localStorage.setItem('dashboard-logs', JSON.stringify(updatedLogs));
+
+        // Remove the element from the DOM
+        $(`#${logId}`).remove();
+
+        // If no logs are left, show the placeholder message
+        if (updatedLogs.length === 0) {
+            $('#logs-container').html('<div class="alert alert-info">No logs yet. Generate a report in the "Report Generation" tab to see it here.</div>');
+        }
+        showNotification('Log entry deleted.', 'info');
+    }
+}
+function downloadLog(logId, format) {
+    showNotification(`Report generation for ${logId} has started in the background. You will be notified when it's ready.`, 'info');
+
+    setTimeout(async function() {
+        const tempContainer = document.createElement('div');
+        tempContainer.className = 'temp-download-container';
+        tempContainer.id = 'temp-download-container';
+        // Use fixed positioning and visibility to prevent layout shifts
+        tempContainer.style.position = 'fixed';
+        tempContainer.style.top = '0';
+        tempContainer.style.left = '-9999px'; // Keep it off-screen
+        tempContainer.style.width = '1100px';
+        document.body.appendChild(tempContainer);
+
+        const logs = JSON.parse(localStorage.getItem('dashboard-logs') || '[]');
+        const logData = logs.find(log => log.id === logId);
+
+        if (!logData) {
+            showNotification('Error: Log data not found.', 'danger');
+            if (tempContainer.parentNode) document.body.removeChild(tempContainer);
+            return;
+        }
+
+        let dynamicContentHtml = '<div class="pdf-section">';
+
+        logData.results.forEach((result, index) => { 
+            if (index === 0) {
+                dynamicContentHtml += `<div class="pdf-item"><h3>Original Query: "${logData.userQuery}"</h3></div>`;
+            }
+            dynamicContentHtml += `<div class="pdf-item"><h4>Query ${index + 1} Results (${result.rows} rows)</h4></div>`;
+            
+            if (result.insights) {
+                const insightsHtml = result.insights.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+                dynamicContentHtml += `<div class="pdf-item"><h5>📊 Analytical Insights</h5><div class="alert alert-light">${insightsHtml}</div></div>`;
+            }
+
+            if (result.rows > 0) {
+                const xAxisId = `log-x-axis-select-${logId}-${index}`;
+                const yAxisId = `log-y-axis-select-${logId}-${index}`;
+                const xCol = $(`#${xAxisId}`).val();
+                const yCol = $(`#${yAxisId}`).val();
+                
+                dynamicContentHtml += `<div class="pdf-item"><h5>📈 Visualizations</h5><p>Charts are rendered using X-Axis: <strong>${formatColumnName(xCol)}</strong> and Y-Axis: <strong>${formatColumnName(yCol)}</strong></p></div>`;
+
+                ['table', 'bar', 'line', 'scatter', 'pie'].forEach(vizType => {
+                    const vizContainerId = `temp-viz-${logId}-${index}-${vizType}`;
+                    // Each chart now gets its own pdf-item wrapper for individual page break handling
+                    dynamicContentHtml += `<div class="pdf-item" id="${vizContainerId}" style="min-height: 350px;"></div>`;
+                });
+            } else {
+                dynamicContentHtml += `<div class="pdf-item"><p>No data returned for this query.</p></div>`;
+            }
+        });
+
+        if (logData.reasoning) {
+            dynamicContentHtml += `<div class="pdf-item"><h4>💡 AI Reasoning</h4><div class="alert alert-info">${logData.reasoning}</div></div>`;
+        }
+        dynamicContentHtml += '</div>'; // Close the main pdf-section wrapper
+
+        // Fetch the template, inject content, and then render
+        const templateResponse = await fetch("{{ url_for('static', filename='pdf_template.html') }}");
+        let templateHtml = await templateResponse.text();
+
+        templateHtml = templateHtml.replace('{{generation_date}}', new Date().toLocaleString());
+        templateHtml = templateHtml.replace('{{content}}', dynamicContentHtml);
+
+        tempContainer.innerHTML = templateHtml;
+
+        // --- Parallel Chart Rendering for Speed ---
+        const renderingPromises = [];
+        logData.results.forEach((result, index) => {
+            if (result.rows > 0) {
+                ['table', 'bar', 'line', 'scatter', 'pie'].forEach(vizType => {
+                    const vizContainer = $(`#temp-viz-${logId}-${index}-${vizType}`);
+                    const xAxisId = `log-x-axis-select-${logId}-${index}`;
+                    const yAxisId = `log-y-axis-select-${logId}-${index}`;
+                    const xCol = $(`#${xAxisId}`).val();
+                    const yCol = $(`#${yAxisId}`).val();
+                    const promise = renderGenericVisualization(vizContainer, result, vizType, null, null, null, `Query ${index + 1} - ${vizType.charAt(0).toUpperCase() + vizType.slice(1)}`, xCol, yCol);
+                    renderingPromises.push(promise);
+                });
+            }
+        });
+
+        // Wait for all visualizations to finish rendering before capturing
+        await Promise.all(renderingPromises);
+        
+            try {
+                if (format === 'png') {
+                    const canvas = await html2canvas(tempContainer, { scale: 2 });
+                    const link = document.createElement('a');
+                    link.download = `report_${logId}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showNotification(`Report for ${logId} is ready and downloaded as PNG.`, 'success');
+                } else if (format === 'pdf' || format === 'preview') {
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+                    const margin = 15;
+                    const pdfWidth = pdf.internal.pageSize.getWidth() - (2 * margin);
+                    const pdfPageHeight = pdf.internal.pageSize.getHeight();
+                    let yPosition = margin;
+
+                    const items = tempContainer.querySelectorAll('.pdf-item');
+                    for (const item of items) {
+                        const canvas = await html2canvas(item, { scale: 2 });
+                        const imgData = canvas.toDataURL('image/png');
+                        const imgHeight = canvas.height * pdfWidth / canvas.width;
+
+                        if (yPosition > margin && yPosition + imgHeight > pdfPageHeight - margin) {
+                            pdf.addPage();
+                            yPosition = margin;
+                        }
+
+                        pdf.addImage(imgData, 'PNG', margin, yPosition, pdfWidth, imgHeight, '', 'FAST');
+                        yPosition += imgHeight + 5;
+                    }
+
+                    if (format === 'preview') {
+                        pdf.output('dataurlnewwindow');
+                    } else {
+                        pdf.save(`report_${logId}.pdf`);
+                    }
+                    showNotification(`Report for ${logId} is ready.`, 'success');
+                }
+            } catch (e) {
+                console.error("Error during capture:", e);
+                showNotification('Failed to generate file. Please try again.', 'danger');
+            } finally {
+                // Cleanup
+                if (tempContainer.parentNode) document.body.removeChild(tempContainer);
+            }
+        
+
+    }, 0); // setTimeout with 0 delay to run this block asynchronously
+}
+
+function updateLogVisualization(logId, resultIndex) {
+    const activeBtn = $(`#${logId} #log-viz-${logId}-${resultIndex}`).parent().find('.btn-group .active');
+    const vizType = activeBtn.text().toLowerCase();
+    renderLogVisualization(logId, resultIndex, vizType);
+}
+
+function renderLogVisualization(logId, resultIndex, vizType) {
+    const vizContainerId = `log-viz-${logId}-${resultIndex}`;
+    const vizContainer = $(`#${vizContainerId}`);
+    const resultData = JSON.parse($(`#log-data-${logId}-${resultIndex}`).text());
+    const buttonGroup = vizContainer.parent().find('.btn-group');
+    const axisSelectors = $(`#log-axis-selectors-${logId}-${resultIndex}`);
+    const xAxisId = `log-x-axis-select-${logId}-${resultIndex}`;
+    const yAxisId = `log-y-axis-select-${logId}-${resultIndex}`;
+
+    // Update active button
+    buttonGroup.find('button').removeClass('active');
+    buttonGroup.find(`button:contains('${vizType.charAt(0).toUpperCase() + vizType.slice(1)}')`).addClass('active');
+
+    if (!resultData || resultData.data_json.length === 0) {
+        vizContainer.html('<p class="text-muted">No data to display for this query.</p>');
+        return;
+    }
+
+    renderGenericVisualization(vizContainer, resultData, vizType, xAxisId, yAxisId, axisSelectors, `Logged Query ${resultIndex + 1} Result`);
+}
+
+function renderGenericVisualization(container, resultData, vizType, xAxisId, yAxisId, axisSelectors, title, forceX, forceY) {
+    container.empty();
+
+    const df = resultData.data_json;
+    const columns = resultData.columns;
+    let fig = {};
+
+    if (vizType === 'table' || vizType === 'pie') {
+        if (axisSelectors) axisSelectors.hide();
+    } else {
+        if (axisSelectors) axisSelectors.show();
+    }
+
+    try {
+        if (vizType === 'table') {
+            fig = {
+                data: [{
+                    type: 'table',
+                    header: { values: columns, fill: { color: 'paleturquoise' }, align: 'left', font: { color: '#111' } },
+                    cells: { values: columns.map(col => df.map(row => row[col])), fill: { color: 'lavender' }, align: 'left', font: { color: '#111' } }
+                }]
+            };
+        } else if (vizType === 'waterfall') {
+            fig = { data: [{ type: 'waterfall', x: xData, y: yData, connector: { line: { color: 'rgb(63, 63, 63)' } } }] };
+        } else if (vizType === 'radar') {
+            fig = {
+                data: [{
+                    type: 'scatterpolar',
+                    r: yData,
+                    theta: xData,
+                    fill: 'toself',
+                    name: title
+                }],
+                layout: {
+                    polar: {
+                        radialaxis: { visible: true, range: [0, Math.max(...yData) * 1.1] }
+                    }
+                }
+            };
+        } else if (vizType === 'bubble') {
+            const numericCols = columns.filter(col => typeof df[0][col] === 'number');
+            const sizeCol = numericCols.find(col => col !== xCol && col !== yCol) || yCol; // Fallback to yCol for size if no other numeric
+            const sizeData = df.map(row => row[sizeCol]);
+            fig = { data: [{ type: 'scatter', mode: 'markers', x: xData, y: yData, marker: { size: sizeData, sizemode: 'area', sizeref: 2 * Math.max(...sizeData) / (40**2), sizemin: 4, color: yData, colorscale: 'Viridis', showscale: true }, hovertemplate: hoverTemplate }] };
+        } else if (vizType === 'gantt') {
+            container.html('<div class="alert alert-info">Gantt charts require specific "Start Date", "End Date", and "Task Name" columns which cannot be configured with generic X/Y selectors. Please ensure your query provides these columns and consider using a custom rendering function.</div>');
+            return;
+        }
+        else if (columns.length >= 2) { // Generic 2-axis charts
+            const xCol = forceX || $(`#${xAxisId}`).val();
+            const yCol = forceY || $(`#${yAxisId}`).val();
+            const xData = df.map(row => row[xCol]);
+            const yData = df.map(row => row[yCol]);
+            const hoverTemplate = getDynamicHoverTemplate(xCol, yCol);
+
+            if (vizType === 'bar') {
+                fig = { data: [{ type: 'bar', x: xData, y: yData, marker: { color: '#667eea' }, hovertemplate: hoverTemplate }] };
+            } else if (vizType === 'line') {
+                fig = { data: [{ type: 'scatter', mode: 'lines+markers', x: xData, y: yData, line: { shape: 'spline', color: '#764ba2' }, hovertemplate: hoverTemplate }] };
+            } else if (vizType === 'scatter') {
+                fig = { data: [{ type: 'scatter', mode: 'markers', x: xData, y: yData, marker: { size: 10 }, hovertemplate: hoverTemplate }] };
+            } else if (vizType === 'area') {
+                fig = { data: [{ type: 'scatter', x: xData, y: yData, fill: 'tozeroy', mode: 'none', hovertemplate: hoverTemplate }] };
+            } else if (vizType === 'pie') {
+                const labelsCol = forceX || $(`#${xAxisId}`).val();
+                const valuesCol = forceY || $(`#${yAxisId}`).val();
+                fig = { data: [{ type: 'pie', labels: df.map(row => row[labelsCol]), values: df.map(row => row[valuesCol]), hoverinfo: 'label+percent+name', textinfo: 'value' }] };
+            } else if (vizType === 'donut') {
+                const labelsCol = forceX || $(`#${xAxisId}`).val();
+                const valuesCol = forceY || $(`#${yAxisId}`).val();
+                fig = { data: [{ type: 'pie', labels: df.map(row => row[labelsCol]), values: df.map(row => row[valuesCol]), hole: 0.4, hoverinfo: 'label+percent+name', textinfo: 'value' }] };
+            } else if (vizType === 'funnel') {
+                fig = { data: [{ type: 'funnel', y: xData, x: yData, textposition: "inside", textinfo: "value+percent initial" }] };
+            }
+            else if (vizType === 'treemap') {
+                const labelsCol = forceX || $(`#${xAxisId}`).val();
+                const valuesCol = forceY || $(`#${yAxisId}`).val();
+                const parents = Array(df.length).fill(""); // Simple treemap, no parent hierarchy
+                fig = { data: [{ type: 'treemap', labels: df.map(r => r[labelsCol]), parents: parents, values: df.map(r => r[valuesCol]), textinfo: 'label+value', hoverinfo: 'label+value+percent parent+percent root' }] };
+            }
+            else if (vizType === 'sunburst') {
+                const labelsCol = forceX || $(`#${xAxisId}`).val();
+                const valuesCol = forceY || $(`#${yAxisId}`).val();
+                const parents = Array(df.length).fill(""); // Simple sunburst, no parent hierarchy
+                fig = { data: [{ type: 'sunburst', labels: df.map(r => r[labelsCol]), parents: parents, values: df.map(r => r[valuesCol]), outsidetextfont: { "size": 20, "color": "#377eb8" }, leaf: { "opacity": 0.4 }, marker: { "line": { "width": 2 } } }] };
+            } else if (vizType === 'histogram') {
+                fig = { data: [{ type: 'histogram', x: xData }] };
+            } else if (vizType === 'box') {
+                fig = { data: [{ type: 'box', y: yData, x: xData, boxpoints: 'all', jitter: 0.3, pointpos: -1.8 }] };
+            }
+        } else {
+            container.html('<p class="text-warning">This visualization requires at least 2 columns of data.</p>');
+            return;
+        }
+
+        const layout = { title: title, margin: { t: 40, b: 40, l: 60, r: 20 }, template: (localStorage.getItem('dashboard-theme') || 'light') === 'dark' ? 'plotly_dark' : 'plotly_white' };
+        // For downloads, use a static image to avoid WebGL context issues
+        const config = container.attr('id').startsWith('temp-') ? { responsive: false, staticPlot: true } : { responsive: true };
+        return Plotly.newPlot(container[0], fig, layout, config);
+    } catch (e) {
+        console.error("Plotly error:", e);
+        container.html('<div class="alert alert-danger">Failed to render visualization.</div>');
+        return Promise.reject(e);
+    }
+}
+
+function convertToSankey(data, sourceCol, targetCol, valueCol) {
+    const nodes = [];
+    const links = { source: [], target: [], value: [] };
+
+    const addNode = (name) => {
+        if (!nodes.includes(name)) {
+            nodes.push(name);
+        }
+        return nodes.indexOf(name);
+    };
+
+    data.forEach(row => {
+        const sourceName = row[sourceCol];
+        const targetName = row[targetCol];
+        const value = row[valueCol];
+
+        const sourceIndex = addNode(sourceName);
+        const targetIndex = addNode(targetName);
+
+        links.source.push(sourceIndex);
+        links.target.push(targetIndex);
+        links.value.push(value);
+    });
+
+    return { nodes, links };
+}
+
+    function updateKpiLayout() {
+        const kpiContainer = $('#kpi-container');
+        const kpiCards = kpiContainer.children('.kpi-card');
+        const numberOfCards = kpiCards.length;
+        
+        if (numberOfCards > 0) {
+            // Use grid layout for clean, even spacing
+            kpiContainer.css({
+                'display': 'grid',
+                'grid-template-columns': `repeat(${numberOfCards}, 1fr)`,
+                'gap': '1rem'
+            });
+
+            // Calculate the width of a single card for font scaling
+            const containerWidth = kpiContainer.width();
+            const singleCardWidth = (containerWidth - (numberOfCards - 1) * 16) / numberOfCards;
+            
+            kpiCards.each(function() {
+                const card = $(this);
+                // Dynamically adjust font sizes based on card width for readability
+                const titleSize = Math.max(12, Math.min(16, singleCardWidth * 0.07));
+                const valueSize = Math.max(20, Math.min(32, singleCardWidth * 0.12));
+                const labelSize = Math.max(12, Math.min(18, singleCardWidth * 0.08));
+                const btnSize = Math.max(10, Math.min(12, singleCardWidth * 0.05));
+                
+                card.find('.kpi-title').css('font-size', `${titleSize}px`);
+                card.find('.kpi-value').css('font-size', `${valueSize}px`);
+                card.find('.kpi-label').css('font-size', `${labelSize}px`);
+                card.find('.btn').css({
+                    'font-size': `${btnSize}px`,
+                    'padding': '0.25rem 0.5rem'
+                });
+            });
+        }
+    }
+
+    // Add resize handler to adjust layout when window size changes
+    $(window).on('resize', updateKpiLayout);
+
+    // Call updateKPIStyles after adding a new KPI and after loading initial KPIs
+    $(document).ready(function() {
+        const observer = new MutationObserver(() => {
+            updateKpiLayout();
+        });
+        
+        observer.observe(document.getElementById('kpi-container'), {
+            childList: true,
+            subtree: true
+        });
+
+        // Initial update
+        updateKpiLayout();
+    });</script>
+<style>
+    /* Log minimize/maximize icon handling */
+    .toggle-log-btn .icon-contract {
+        display: none;
+    }
+    .toggle-log-btn[aria-expanded="true"] .icon-contract {
+        display: inline;
+    }
+    .toggle-log-btn[aria-expanded="true"] .icon-expand {
+        display: none;
+    }
+
+    /* Log download button handling */
+    .log-entry .maximized-log-actions {
+        display: none; /* Hide by default */
+    }
+    .log-entry .collapse.show ~ .card-footer .maximized-log-actions {
+        display: inline-block;
+    }
+    .log-entry .collapse:not(.show) ~ .card-header .minimized-log-actions {
+        display: inline-block;
+    }
+
+    /* Scroll-triggered animation for insight cards */
+    .insight-card-animate {
+        opacity: 0;
+        transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .insight-card-animate.slide-from-left {
+        transform: translateX(-50px);
+    }
+    .insight-card-animate.slide-from-right {
+        transform: translateX(50px);
+    }
+    .insight-card-animate.is-visible {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    /* PDF generation helper to prevent content from splitting across pages */
+    .pdf-section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    /* --- Nested Dropdown Styles --- */
+    .dropdown-submenu {
+        position: relative;
+    }
+    .dropdown-submenu .dropdown-menu {
+        top: 0;
+        left: 100%;
+        margin-top: -1px;
+        display: none;
+    }
+    .dropdown-submenu:hover > .dropdown-menu {
+        display: block;
+    }
+    .dropdown-submenu > a:after {
+        display: block;
+        content: " ";
+        float: right;
+        width: 0;
+        height: 0;
+        border-color: transparent;
+        border-style: solid;
+        border-width: 5px 0 5px 5px;
+        border-left-color: #ccc;
+        margin-top: 5px;
+        margin-right: -10px;
+    }
+    .dropdown-submenu:hover > a:after {
+        border-left-color: #fff;
+    }
+    .dropdown-submenu.pull-left {
+        float: none;
+    }
+    .dropdown-submenu.pull-left > .dropdown-menu {
+        left: -100%;
+        margin-left: 10px;
+        -webkit-border-radius: 6px 0 6px 6px;
+        -moz-border-radius: 6px 0 6px 6px;
+        border-radius: 6px 0 6px 6px;
+    }
+
+    /* Dark mode adjustments for submenus */
+    .dark-mode .dropdown-submenu .dropdown-menu {
+        background-color: #343a40;
+        border-color: #495057;
+    }
+    .dark-mode .dropdown-submenu > .dropdown-item:hover, .dark-mode .dropdown-submenu > .dropdown-item:focus {
+        background-color: #495057;
+    }
+
+</style>
+
+</body>
+</html>

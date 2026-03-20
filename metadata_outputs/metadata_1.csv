@@ -1,0 +1,5 @@
+Table,Field,Type
+customers,customer_id,int
+customers,customer_name,varchar(100)
+orders,customer_id,int
+computed,total_subtotal,"decimal(10,2)"

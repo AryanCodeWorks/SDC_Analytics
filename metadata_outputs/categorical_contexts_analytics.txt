@@ -1,0 +1,28 @@
+Table: Opportunity
+  - BUSINESS_UNIT__C: National, West, Northeast, Midwest, Southeast
+  - PAYMENT_TYPE__C: PayPal, Credit Card, Check, ACH, Wire Transfer
+  - CAMPAIGN_CHANNEL__C: Direct Mail, Email, Social Media, Web, Phone
+  - CAMPAIGN_TYPE__C: Awareness, Fundraising, Grassroots, Advocacy
+  - Fulfillment_Eligibility__c: Not Eligible, Pending Review, Eligible
+  - NPSP__ACKNOWLEDGMENT_STATUS__C: To Be Acknowledged, Do Not Acknowledge, Acknowledged
+  - BILLING_COUNTRY__C: USA
+  - BILLING_STATE__C: MI, NY, WA, AZ, TN
+
+Table: Account
+  - TYPE: Organization, Household
+
+Table: Contact_Interest
+  - Interest_Name: Retirement Planning, Financial Security, Medicare, Housing, Social Security
+
+Table: Fulfillment
+  - Product_Name: Thank You Gift, Membership Card, Educational Materials, Information Packet, Welcome Kit
+
+Table: Contact
+
+Table: Campaign
+  - Type: Awareness, Fundraising, Grassroots, Advocacy
+  - Status: Completed, Active, Planned
+
+Table: Actions_Taken
+  - Action_Name: Stand up for retirement security, Tell Congress: Family caregivers need support!, Join the fight for affordable housing, Take action on prescription drug costs, Survey: Your healthcare priorities
+  - Action_Type__c: Survey Response, Event Attendance, Message Action, Petition

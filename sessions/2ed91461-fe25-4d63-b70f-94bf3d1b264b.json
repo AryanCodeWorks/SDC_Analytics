@@ -1,0 +1,18 @@
+{
+  "_session_id": "2ed91461-fe25-4d63-b70f-94bf3d1b264b",
+  "_created_at": "2025-12-03T15:23:45.182689",
+  "_last_activity": 1764755722.2892387,
+  "selected_tables": [
+    "Account",
+    "Actions_Taken",
+    "Campaign",
+    "Contact",
+    "Contact_Interest",
+    "Fulfillment",
+    "Opportunity"
+  ],
+  "active_database": "gerdau_mock_data",
+  "userBusinessContext": "",
+  "chat_history": [],
+  "user_id": null
+}

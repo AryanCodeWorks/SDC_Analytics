@@ -1,0 +1,48 @@
+Table: templates_audit
+  - format: Detailed, Compact, Summary
+  - frequency: Daily, Monthly, Weekly
+  - day_to_send: Tuesday, Thursday, Friday, Monday, Wednesday
+  - status: ARCHIVED, ACTIVE, INACTIVE
+
+Table: plants
+  - number: 1334, 1333, 1332, 1330, 1327
+  - name: Wilton, Whitby, St Paul, Petersburg, Midlothian
+
+Table: gln_open_orders_aging_audit
+  - segment: NA - DISTRIBUTION, NA - MANUFACTURING, INTERNATIONAL
+  - plant: 1302, 1327, 1323, 1332, 1330
+  - plant_name: US-ML-WHITBY, US-ML-MIDLOTHIAN, US-ML-CARTERSVILLE, US-ML-ST PAUL, US-ML-PETERSBURG
+  - plant_country: US
+  - planning_strategy: ZS
+  - planning_strategy_description: Make To Stock
+  - block_resource: 6" FLT, 5" FLT, 11" FLT, 9" FLT, 1" FLT
+  - sales_organization: USMI
+  - sales_organization_description: US-Mills
+  - distribution_channel: 20
+  - distribution_channel_description: Independent Distrib.
+  - division: 03, 05
+  - division_description: Merchants
+  - order_type: ZOR, ZWEB
+  - order_type_description: GT-Std Order MTS/MTO
+  - aged_status: Aged, Critical, Nudge
+  - rolling_soon: No, Yes
+  - shipping_condition: T2, M1, 04
+  - shipping_condition_description: Truck with Tarping
+  - order_reason_description: VMI Order
+  - production_type: MTS, MTO
+  - order_reason: Z73
+  - reassign_opportunity: N, Y
+
+Table: external_contacts_audit
+  - user_type: 
+
+Table: email_audit
+  - status: SUCCESSFUL, FAILED, PENDING
+
+Table: email_action_reference
+  - action: emailSent, emailOpen, emailGenerated
+
+Table: email_action_audit
+
+Table: division_audit
+  - division: 22, 04, 03, 46, 41

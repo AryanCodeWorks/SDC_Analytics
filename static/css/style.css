@@ -1,0 +1,50 @@
+.kpi-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-top: 4px solid #4f46e5;
+    transition: all 0.3s ease;
+    /* Dynamically calculate width based on the --kpi-count variable */
+    flex-basis: calc(100% / var(--kpi-count, 1));
+    min-width: 150px; /* Prevent cards from becoming too small */
+}
+
+/* Container for KPI cards */
+#kpi-container {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1rem; /* Use gap for consistent spacing */
+    width: 100vw;
+    overflow: hidden; /* Prevent horizontal scroll */
+}
+
+/* KPI card title */
+.kpi-title {
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* KPI card label */
+.kpi-label {
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+/* KPI card value */
+.kpi-value {
+    font-size: clamp(1.25rem, 2vw, 2rem);
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* KPI card body */
+.kpi-card-body {
+    flex: 1;
+}
